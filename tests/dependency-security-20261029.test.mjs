@@ -1,3 +1,5 @@
+// 依存ライブラリの整合性・入力上限・画像生成時の扱いを確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -12,6 +14,7 @@ test('fetch rejects mismatching integrity even when the algorithm token is upper
   const body='bounded-public-probe';
   const digest=value=>createHash('sha256').update(value).digest('base64');
   await assert.rejects(fetch('data:text/plain,'+body,{integrity:'SHA256-'+digest('different')}),/fetch failed/);
+  // サーバーにリクエストを送る。得られた値をresponseに入れる。
   const response=await fetch('data:text/plain,'+body,{integrity:'SHA256-'+digest(body)});
   assert.equal(await response.text(),body);
 });

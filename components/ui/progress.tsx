@@ -1,3 +1,5 @@
+// 処理の進捗表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,6 +7,7 @@ import { Progress as ProgressPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Progress({
   className,
   value,

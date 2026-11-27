@@ -1,8 +1,11 @@
+// 手元のストーリー本文への画像挿入・リンクの調整を管理するファイルです。
+
 import { ClipboardEvent as ReactClipboardEvent } from "react";
 import { insertLocalMarkdownImage, normalizeLocalImageFilename, removeLocalMarkdownImage, type LocalMarkdownImage } from "@/lib/local-image-links";
 import type { SceneConfluenceSource, ManualImageSlot } from './types';
 import type { WorkspaceState } from './use-workspace-state';
 
+// LocalStoryImagesContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type LocalStoryImagesContext = Pick<
   WorkspaceState,
   | "active"
@@ -20,6 +23,7 @@ export type LocalStoryImagesContext = Pick<
   uploadManualImages: (assignments: Array<{ slot: ManualImageSlot; file: File; }>) => Promise<void>;
 };
 
+// createLocalStoryImagesはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createLocalStoryImages(context: LocalStoryImagesContext) {
   const {
     active,

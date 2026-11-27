@@ -1,3 +1,5 @@
+// 新しい場面のタイトルや参照先を入力する画面を表示するファイルです。
+
 "use client";
 
 import { AlertCircle } from "lucide-react";
@@ -6,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function SceneCreateDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     sceneDialogOpen,

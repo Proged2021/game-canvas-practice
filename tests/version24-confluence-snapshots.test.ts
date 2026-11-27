@@ -1,3 +1,5 @@
+// 画像の保存スナップショットと断片の結合を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -11,6 +13,7 @@ import { isAllowedAtlassianDownloadUrl, validateConfluenceImageSource } from "..
 import { MAX_CONFLUENCE_IMAGE_BYTES } from "../lib/confluence-safe.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("5 PNGを1回のcanonical attachment listからbinary snapshotへ変換する", async () => {

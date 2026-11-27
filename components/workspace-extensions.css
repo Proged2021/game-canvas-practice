@@ -1,3 +1,4 @@
+/* 拡張機能管理画面の見た目を定義するファイルです。 */
 .extension-manager-dialog { width: min(960px,calc(100vw - 32px)); max-width: 960px; max-height: calc(100dvh - 40px); overflow-y: auto; background: #fafaf7; }
 .extension-manager { display: grid; gap: 18px; color: #393731; }
 .extension-context { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 13px 16px; background: #eeece5; border-radius: 10px; color: #8d604d; }

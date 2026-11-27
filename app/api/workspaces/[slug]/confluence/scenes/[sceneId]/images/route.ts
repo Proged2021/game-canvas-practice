@@ -1,3 +1,5 @@
+// 場面の画像位置へ、手動で選んだ画像をまとめて保存するファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { buildManualUploadResult } from "@/lib/manual-image-upload";
@@ -11,24 +13,32 @@ import {
 } from "@/lib/confluence-manual-images";
 import { PLOTLINE_RUNTIME_VERSION } from "@/lib/runtime-version";
 
+// 呼び出し元へ返すJSON応答を作る。
 function json(body: unknown, init: ResponseInit = {}) {
   const headers = new Headers(init.headers);
   headers.set("cache-control", "no-store");
   return Response.json(body, { ...init, headers });
 }
 
+// validRequestOriginはrequestを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function validRequestOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
   return origin === new URL(request.url).origin && (!fetchSite || fetchSite === "same-origin");
 }
 
+// POSTの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ slug: string; sceneId: string }> },
 ) {
   const { slug, sceneId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!validRequestOrigin(request) || request.headers.get("x-plotline-csrf") !== "manual-confluence-image")
     return json({ error: "安全性を確認できないため、画像を保存できませんでした。" }, { status: 403 });
@@ -42,15 +52,19 @@ export async function POST(
     WHERE src.workspace_id=?1 AND src.scene_id=?2`)
     .bind(auth.membership.workspace_id, sceneId)
     .first<{ page_id: string; synced_html: string }>();
+  // 「!source」の場合は、ここで結果を返して後続の処理に進まない。
   if (!source) return json({ error: "先にConfluence本文を同期してください。" }, { status: 409 });
   const slots = extractConfluenceImageSlots(source.synced_html);
   const allowedSlots = new Set(slots.map((slot) => slot.slotKey));
+  // 「!slots.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!slots.length) return json({ error: "この場面には画像を割り当てる場所がありません。" }, { status: 409 });
 
   let form: FormData;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try { form = await request.formData(); }
   catch { return json({ error: "画像データを読み取れませんでした。" }, { status: 400 }); }
   let assignments: Array<{ field: string; slotKey: string }>;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     assignments = JSON.parse(String(form.get("assignments") ?? "[]"));
   } catch { return json({ error: "画像の割り当て情報が正しくありません。" }, { status: 400 }); }
@@ -58,6 +72,7 @@ export async function POST(
     return json({ error: `画像は1回につき${MAX_MANUAL_IMAGES_PER_SCENE}枚まで選べます。` }, { status: 400 });
   const uniqueSlots = new Set<string>();
   const pending: Array<{ slotKey: string; file: File }> = [];
+  // assignmentsの要素を1つずつ取り出して処理する。
   for (const assignment of assignments) {
     if (!assignment || typeof assignment.field !== "string" || typeof assignment.slotKey !== "string"
       || !allowedSlots.has(assignment.slotKey) || uniqueSlots.has(assignment.slotKey))
@@ -78,6 +93,7 @@ export async function POST(
     .filter((item) => !replacedSlots.has(item.slot_key))
     .reduce((sum, item) => sum + item.byte_size, 0);
   const pendingBytes = pending.reduce((sum, item) => sum + item.file.size, 0);
+  // 「retainedBytes + pendingBytes > MAX_MANUAL_SCENE_BYTES」の場合は、ここで結果を返して後続の処理に進まない。
   if (retainedBytes + pendingBytes > MAX_MANUAL_SCENE_BYTES)
     return json({ error: "1場面に保存できる手動画像の合計は50MiBまでです。" }, { status: 413 });
   const assets = [] as Array<{

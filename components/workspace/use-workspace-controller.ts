@@ -1,3 +1,5 @@
+// 場面編集・保存・画面切り替え・共有・Confluence連携をつなぐファイルです。
+
 "use client";
 
 import { SceneDraftSaver, SceneSaveConflict, reconcileFetchedScenes, pendingSceneIds } from "@/lib/scene-draft-saver";
@@ -18,6 +20,10 @@ import { createConfluenceImageImport } from './confluence-image-import';
 import { createLocalStoryImages } from './local-story-images';
 import { createLocalStoryDrafts } from './local-story-drafts';
 
+// useWorkspaceControllerの中で行うこと。
+// ・表示の反映後に動く処理を登録する。
+// ・依存する値が変わるまで同じ関数を使えるようにする。
+// ・条件に合う最初の要素を探す。
 export function useWorkspaceController({ slug, initialData, initialSceneId }: WorkspaceClientProps) {
   const state = useWorkspaceState({ slug, initialData, initialSceneId });
   const {
@@ -271,6 +277,7 @@ export function useWorkspaceController({ slug, initialData, initialSceneId }: Wo
 
 
 
+  // 表示の反映後に動く処理を登録する。
   useEffect(() => {
     selectedSceneIdRef.current = active?.id ?? "";
     setSceneLinkState("idle");
@@ -363,6 +370,7 @@ export function useWorkspaceController({ slug, initialData, initialSceneId }: Wo
     slug,
     load: (...args) => load(...args),
   });
+  // 依存する値が変わるまで同じ関数を使えるようにする。得られた値をloadImageImportOptionsに入れる。
   const loadImageImportOptions = useCallback(async (signal?: AbortSignal) => {
     setImageImportOptionsLoading(true);
     setImageImportOptionsError("");
@@ -820,6 +828,7 @@ export function useWorkspaceController({ slug, initialData, initialSceneId }: Wo
   const conflictId = [...sceneConflicts.keys()][0];
   const conflictingRemote = conflictId ? sceneConflicts.get(conflictId) : null;
   const conflictingDraft = conflictId ? latestScenes.current.get(conflictId) : null;
+  // 条件を満たす要素だけを残す。得られた値をfilteredScenesに入れる。
   const filteredScenes = (data?.scenes ?? []).map((scene, index) => ({ scene, index })).filter(({ scene }) => {
     const words = sceneQuery.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     return words.every((word) => `${scene.title}\n${scene.markdown}`.toLocaleLowerCase().includes(word));

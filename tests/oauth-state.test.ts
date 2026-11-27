@@ -1,3 +1,5 @@
+// 外部認証から戻ったstateと、利用者・期限・対象の照合を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateOAuthStateContext } from "../lib/oauth-state.ts";

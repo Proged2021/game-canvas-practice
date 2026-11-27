@@ -1,3 +1,5 @@
+// 本文中の画像位置を整理し、手動で渡された画像の形式や大きさを確認するファイルです。
+
 import { MAX_CONFLUENCE_IMAGE_BYTES, SAFE_IMAGE_MEDIA_TYPES, sanitizeConfluenceHtml, type ConfluenceImageReference } from "./confluence-safe.ts";
 
 export const MAX_MANUAL_IMAGES_PER_SCENE = 30;
@@ -5,6 +7,7 @@ export const MAX_MANUAL_SCENE_BYTES = 50 * 1024 * 1024;
 export const MAX_MANUAL_IMAGE_PIXELS = 40_000_000;
 export const MAX_MANUAL_IMAGE_DIMENSION = 16_384;
 
+// ConfluenceImageSlotで扱う項目を定義する。主な項目はslotKey・label・normalizedFilename・occurrence。
 export type ConfluenceImageSlot = {
   slotKey: string;
   label: string;
@@ -12,6 +15,7 @@ export type ConfluenceImageSlot = {
   occurrence: number;
 };
 
+// StoredImageSlotで扱う項目を定義する。主な項目はslotKey・label・src。srcは省略できる。
 export type StoredImageSlot = {
   slotKey: string;
   label: string;
@@ -19,26 +23,34 @@ export type StoredImageSlot = {
 };
 
 function decodeOnce(value: string) {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
+// normalizeManualFilenameの中で行うこと。
+// ・文字列の前後にある空白を取り除く。
+// ・条件を満たす要素だけを残す。
+// ・文字やデータの表記を比較できる形にそろえる。
 export function normalizeManualFilename(value: string) {
   const decoded = decodeOnce(value.trim()).replace(/[?#].*$/, "").replaceAll("\\", "/");
   const basename = decoded.split("/").filter(Boolean).at(-1) ?? "";
   return basename.normalize("NFKC").toLocaleLowerCase("en-US");
 }
 
+// 条件を満たす要素だけを残す。
 function safeLabel(value: string, index: number) {
   const basename = decodeOnce(value).replaceAll("\\", "/").split("/").filter(Boolean).at(-1) ?? "";
   return basename.replace(/[\u0000-\u001f\u007f<>"']/g, "").slice(0, 180) || `画像${index + 1}`;
 }
 
+// stableSlotKeyはpageId・filename・occurrenceを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function stableSlotKey(pageId: string, filename: string, occurrence: number) {
   const input = new TextEncoder().encode(`${pageId}\u0000${filename}\u0000${occurrence}`);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", input));
   return Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// markdownImageReferencesはmarkdownを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function markdownImageReferences(markdown: string) {
   const references: Array<{ alt: string; source: string }> = [];
   for (const match of markdown.matchAll(/!\[([^\]]*)\]\(\s*(?:<([^>]*)>|([^\s)]*))(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g))
@@ -50,12 +62,16 @@ function markdownImageReferences(markdown: string) {
   return references;
 }
 
+// isLocalImageReferenceはsourceを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function isLocalImageReference(source: string) {
   return Boolean(source)
     && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(source)
     && !source.startsWith("/api/");
 }
 
+// buildAvailableImageSlotsの中で行うこと。
+// ・条件に合う要素があるか調べる。
+// ・条件を満たす要素だけを残す。
 export async function buildAvailableImageSlots(input: {
   pageId: string;
   syncedHtml: string;
@@ -63,6 +79,7 @@ export async function buildAvailableImageSlots(input: {
   sceneMarkdown?: string | null;
 }) {
   const base = extractConfluenceImageSlots(input.syncedHtml);
+  // 「input.localMarkdown == null」の場合は、ここで結果を返して後続の処理に進まない。
   if (input.localMarkdown == null) return base;
   const sourceAliases = new Map<string, string[]>();
   const sourceUrls = new Map<string, string[]>();
@@ -80,6 +97,7 @@ export async function buildAvailableImageSlots(input: {
     ...markdownImageReferences(input.localMarkdown),
     ...markdownImageReferences(input.sceneMarkdown ?? ""),
   ];
+  // referencesの要素を1つずつ取り出して処理する。
   for (const reference of references) {
     const sourceName = isLocalImageReference(reference.source) ? normalizeManualFilename(reference.source) : "";
     const altName = normalizeManualFilename(reference.alt);
@@ -110,12 +128,14 @@ export async function buildAvailableImageSlots(input: {
   return slots;
 }
 
+// 文字列の前後にある空白を取り除く。
 function markdownAlt(value: string) {
   return value.replace(/[\]\r\n]/g, " ").trim();
 }
 
 /** Resolves persisted image references without ever persisting blob URLs into Markdown. */
 export function resolveStoredImageSources(markdown: string, slots: StoredImageSlot[]) {
+  // 条件を満たす要素だけを残す。得られた値をavailableに入れる。
   const available = slots.filter((slot): slot is StoredImageSlot & { src: string } => Boolean(slot.src));
   const used = new Set<string>();
   const resolve = (source: string) => {
@@ -153,6 +173,7 @@ export function resolveStoredImageSources(markdown: string, slots: StoredImageSl
   );
 }
 
+// buildConfluenceImageSlotsはpageId・referencesを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function buildConfluenceImageSlots(pageId: string, references: ConfluenceImageReference[]) {
   const counts = new Map<string, number>();
   const slots: ConfluenceImageSlot[] = [];
@@ -170,11 +191,13 @@ export async function buildConfluenceImageSlots(pageId: string, references: Conf
   return slots;
 }
 
+// attributeはtag・nameを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function attribute(tag: string, name: string) {
   const match = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
   return match?.[1] ?? match?.[2] ?? "";
 }
 
+// extractConfluenceImageSlotsはhtmlを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function extractConfluenceImageSlots(html: string) {
   const slots: Array<{ slotKey: string; label: string }> = [];
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
@@ -186,6 +209,7 @@ export function extractConfluenceImageSlots(html: string) {
   return slots;
 }
 
+// rewriteConfluenceSlotSourcesはhtml・proxyPrefix・assetsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function rewriteConfluenceSlotSources(html: string, proxyPrefix: string, assets: Map<string, string>) {
   return html.replace(/<img\b[^>]*>/gi, (tag) => {
     const slotKey = attribute(tag, "data-confluence-slot");
@@ -200,6 +224,7 @@ export function rewriteConfluenceSlotSources(html: string, proxyPrefix: string, 
   });
 }
 
+// renderConfluenceHtmlWithSlotsはinputを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function renderConfluenceHtmlWithSlots(input: {
   html: string;
   baseUrl: string;
@@ -237,11 +262,16 @@ export function renderConfluenceHtmlWithSlots(input: {
   return { html, matchedImages: matched, missingImages: Math.max(0, input.slots.length - matched), imageReferences: input.slots.length };
 }
 
+// u16beはbytes・offsetを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function u16be(bytes: Uint8Array, offset: number) { return (bytes[offset] << 8) | bytes[offset + 1]; }
+// u16leはbytes・offsetを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function u16le(bytes: Uint8Array, offset: number) { return bytes[offset] | (bytes[offset + 1] << 8); }
+// u24leはbytes・offsetを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function u24le(bytes: Uint8Array, offset: number) { return bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16); }
+// u32beはbytes・offsetを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function u32be(bytes: Uint8Array, offset: number) { return ((bytes[offset] << 24) | (bytes[offset + 1] << 16) | (bytes[offset + 2] << 8) | bytes[offset + 3]) >>> 0; }
 
+// dimensionsはbytes・mimeを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function dimensions(bytes: Uint8Array, mime: string): { width: number; height: number } | null {
   if (mime === "image/png" && bytes.length >= 24)
     return { width: u32be(bytes, 16), height: u32be(bytes, 20) };
@@ -271,6 +301,7 @@ function dimensions(bytes: Uint8Array, mime: string): { width: number; height: n
   return null;
 }
 
+// すべての要素が条件に合うか調べる。
 function detectedMime(bytes: Uint8Array) {
   if (bytes.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)
     && String.fromCharCode(...bytes.slice(12, 16)) === "IHDR") return "image/png";
@@ -291,8 +322,11 @@ const EXTENSIONS: Record<string, Set<string>> = {
   "image/webp": new Set(["webp"]),
 };
 
+// validateManualImageはfileを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function validateManualImage(file: File) {
+  // 「!file.size」の場合は、処理を続けずにエラーを出す。
   if (!file.size) throw new Error("0バイトの画像は保存できません。");
+  // 「file.size > MAX_CONFLUENCE_IMAGE_BYTES」の場合は、処理を続けずにエラーを出す。
   if (file.size > MAX_CONFLUENCE_IMAGE_BYTES) throw new Error("画像は1枚10MiB以下にしてください。");
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mime = detectedMime(bytes);

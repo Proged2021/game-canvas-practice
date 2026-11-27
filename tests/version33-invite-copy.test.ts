@@ -1,3 +1,5 @@
+// 招待URLのコピーと、通常の方法が使えない場合の代替処理を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -5,9 +7,11 @@ import { readFile } from "node:fs/promises";
 import { copyTextWithFallback } from "../lib/clipboard.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 const INVITE_URL = "https://game-canvas.app/join#token=0123456789abcdef";
 
+// fakeDocumentはcommandResultを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function fakeDocument(commandResult: boolean) {
   const state = {
     appendedValue: "",

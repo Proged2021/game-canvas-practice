@@ -1,3 +1,6 @@
+// Markdown表示で使う改行・囲み説明・URLの扱いを整えるファイルです。
+
+// MdastNodeで扱う項目を定義する。主な項目はtype・value・children・data。value・childrenは省略できる。
 type MdastNode = {
   type: string;
   value?: string;
@@ -16,10 +19,12 @@ const CALLOUT_LABELS = {
   CAUTION: "注意",
 } as const;
 
+// CalloutKindは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type CalloutKind = keyof typeof CALLOUT_LABELS;
 
 function visitChildren(node: MdastNode, visitor: (node: MdastNode) => void) {
   visitor(node);
+  // node.children ?? []の要素を1つずつ取り出して処理する。
   for (const child of node.children ?? []) visitChildren(child, visitor);
 }
 
@@ -80,14 +85,18 @@ export function remarkPlotlineCallouts() {
   };
 }
 
+// normalizeMarkdownForRenderingはmarkdownを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function normalizeMarkdownForRendering(markdown: string) {
   return markdown.replace(/\r\n?/g, "\n");
 }
 
+// 文字列の前後にある空白を取り除く。
 export function safeMarkdownUrl(url: string) {
+  // 文字列の前後にある空白を取り除く。得られた値をvalueに入れる。
   const value = url.trim();
   if (value.startsWith("//")) return "";
   if (/^(?:#|\/|\.\/|\.\.\/|\?)/.test(value)) return value;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const parsed = new URL(value);
     return ["http:", "https:", "mailto:"].includes(parsed.protocol) ? value : "";

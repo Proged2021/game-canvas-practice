@@ -1,3 +1,5 @@
+// 保守中に返す画面やAPIの応答を作るファイルです。
+
 const message = "作業のため一時停止しています。再開までお待ちください。";
 const html = `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>一時停止中 | game-canvas</title></head><body><main><h1>一時停止中</h1><p>${message}</p></main></body></html>`;
 

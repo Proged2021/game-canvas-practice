@@ -1,8 +1,11 @@
+// ビルド完了後に、配布物へホスティング設定とDB移行ファイルをまとめるファイルです。
+
 import { access, cp, mkdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
 async function exists(path: string): Promise<boolean> {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     await access(path);
     return true;

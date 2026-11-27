@@ -1,3 +1,5 @@
+// 本文で参照する画像を照合・取得し、保存するためのスナップショットを作るファイルです。
+
 import {
   attachmentNeedsSupplement,
   fetchAllPageAttachments,
@@ -16,7 +18,9 @@ import {
   type ConfluenceImageReference,
 } from "./confluence-safe.ts";
 
+// SnapshotFailureCodeで受け付ける値を「scope_missing」「source_untrusted」「fetch_failed」「too_large」「unsupported_mime」に限定する。
 export type SnapshotFailureCode = "scope_missing" | "source_untrusted" | "fetch_failed" | "too_large" | "unsupported_mime";
+// ResolverStageTraceで扱う項目を定義する。主な項目はstage・status・hostCategory・sentAuthorization。sentAuthorization・signedQueryは省略できる。
 export type ResolverStageTrace = {
   stage: string;
   status: number;
@@ -24,7 +28,9 @@ export type ResolverStageTrace = {
   sentAuthorization?: boolean;
   signedQuery?: boolean;
 };
+// LogicalConfluenceImageは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type LogicalConfluenceImage = ConfluenceImageReference & { sourceUrls: string[] };
+// SnapshotImageで扱う項目を定義する。主な項目はassetKey・filename・mime・bytes。
 export type SnapshotImage = {
   assetKey: string;
   filename: string;
@@ -34,14 +40,18 @@ export type SnapshotImage = {
   reference: LogicalConfluenceImage;
 };
 
+// 文字やデータの表記を比較できる形にそろえる。
 function downloadPathKey(value: string | undefined, pageId: string) {
+  // 「!value」の場合は、ここで結果を返して後続の処理に進まない。
   if (!value) return "";
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const path = decodeURIComponent(new URL(value, "https://invalid.local").pathname).normalize("NFKC").toLocaleLowerCase("en-US");
     return new RegExp(`/(?:wiki/)?download/attachments/${pageId}(?:/|$)`, "i").test(path) ? path : "";
   } catch { return ""; }
 }
 
+// 条件を満たす要素だけを残す。
 function referenceKeys(reference: ConfluenceImageReference, pageId: string) {
   return [
     reference.attachmentId ? `attachment:${reference.attachmentId}` : "",
@@ -51,6 +61,7 @@ function referenceKeys(reference: ConfluenceImageReference, pageId: string) {
   ].filter(Boolean);
 }
 
+// sharesStrongIdentityはfirst・secondを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function sharesStrongIdentity(first: ConfluenceImageReference, second: ConfluenceImageReference) {
   return Boolean((first.attachmentId && first.attachmentId === second.attachmentId)
     || (first.fileId && first.fileId === second.fileId)
@@ -58,20 +69,28 @@ function sharesStrongIdentity(first: ConfluenceImageReference, second: Confluenc
     || (first.fileId && first.fileId === second.attachmentId));
 }
 
+// conflictingStrongIdentitiesはfirst・secondを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function conflictingStrongIdentities(first: ConfluenceImageReference, second: ConfluenceImageReference) {
+  // 「sharesStrongIdentity(first, second)」の場合は、ここで結果を返して後続の処理に進まない。
   if (sharesStrongIdentity(first, second)) return false;
   return Boolean((first.attachmentId && second.attachmentId && first.attachmentId !== second.attachmentId)
     || (first.fileId && second.fileId && first.fileId !== second.fileId));
 }
 
+// hasStrongIdentityはreferenceを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function hasStrongIdentity(reference: ConfluenceImageReference) {
   return Boolean(reference.attachmentId || reference.fileId);
 }
 
+// dedupeConfluenceImageReferencesの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・各要素を変換して新しい配列を作る。
+// ・条件に合う最初の要素を探す。
 export function dedupeConfluenceImageReferences(pageId: string, representations: ConfluenceImageReference[][]) {
   const groups: Array<LogicalConfluenceImage & { keys: Set<string> }> = [];
   const references = representations.flat();
   const weakKeyReferences = new Map<string, ConfluenceImageReference[]>();
+  // referencesの要素を1つずつ取り出して処理する。
   for (const reference of references) {
     if (!hasStrongIdentity(reference)) continue;
     for (const key of referenceKeys(reference, pageId).filter((value) => /^(?:filename|path):/.test(value))) {
@@ -83,6 +102,7 @@ export function dedupeConfluenceImageReferences(pageId: string, representations:
   const ambiguousWeakKeys = new Set([...weakKeyReferences].filter(([, values]) =>
     values.some((first, index) => values.slice(index + 1).some((second) => conflictingStrongIdentities(first, second))))
     .map(([key]) => key));
+  // referencesの要素を1つずつ取り出して処理する。
   for (const reference of references) {
     const keys = referenceKeys(reference, pageId);
     if (!keys.length) continue;
@@ -115,11 +135,18 @@ export function dedupeConfluenceImageReferences(pageId: string, representations:
   }));
 }
 
+// namesの中で行うこと。
+// ・各要素を変換して新しい配列を作る。
+// ・条件を満たす要素だけを残す。
 function names(item: ConfluenceAttachmentDescriptor) {
   return new Set([item.title, item.fileName].filter(Boolean).map((value) => normalizeConfluenceFilename(value!)));
 }
 
+// selectAttachmentの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・各要素を変換して新しい配列を作る。
 function selectAttachment(reference: LogicalConfluenceImage, attachments: ConfluenceAttachmentDescriptor[]) {
+  // 条件を満たす要素だけを残す。得られた値をbyAttachmentIdに入れる。
   const byAttachmentId = attachments.filter((item) => item.id === reference.attachmentId);
   const byFileId = attachments.filter((item) => Boolean(item.fileId
     && (item.fileId === reference.fileId || item.fileId === reference.attachmentId)));
@@ -130,24 +157,34 @@ function selectAttachment(reference: LogicalConfluenceImage, attachments: Conflu
   return { candidate: candidates.length === 1 ? candidates[0] : undefined, ambiguous: candidates.length > 1 };
 }
 
+// metadataDownloadUrlはcloudId・pageId・linkを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function metadataDownloadUrl(cloudId: string, pageId: string, link: string, cloudUrl: string) {
   const absolute = /^https:\/\//i.test(link) ? link : new URL(link, cloudUrl).toString();
   return validateConfluenceImageSource(absolute, cloudUrl, cloudId, pageId);
 }
 
+// failureCodeはcodeを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function failureCode(code: string): SnapshotFailureCode {
   if (code === "API_TOKEN_INVALID" || code === "API_PERMISSION") return "scope_missing";
+  // 「code === "ATTACHMENT_TOO_LARGE"」の場合は、ここで結果を返して後続の処理に進まない。
   if (code === "ATTACHMENT_TOO_LARGE") return "too_large";
+  // 「code === "ATTACHMENT_BINARY_UNSAFE"」の場合は、ここで結果を返して後続の処理に進まない。
   if (code === "ATTACHMENT_BINARY_UNSAFE") return "unsupported_mime";
+  // 「code.includes("UNSAFE")」の場合は、ここで結果を返して後続の処理に進まない。
   if (code.includes("UNSAFE")) return "source_untrusted";
   return "fetch_failed";
 }
 
+// sha256はbytesを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function sha256(bytes: ArrayBuffer) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// fetchConfluenceImageSnapshotsの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・各要素を変換して新しい配列を作る。
+// ・条件に合う要素があるか調べる。
 export async function fetchConfluenceImageSnapshots(input: {
   cloudId: string;
   cloudUrl: string;
@@ -174,6 +211,7 @@ export async function fetchConfluenceImageSnapshots(input: {
     optional: true;
   }> = [];
 
+  // 「!references.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!references.length) return { references, assets, failures, diagnostics, warnings };
 
   // 一覧は同期ごとに一度だけ取得し、この結果をcanonical metadataとして全画像で共有する。
@@ -193,6 +231,7 @@ export async function fetchConfluenceImageSnapshots(input: {
   }
   const all = listed.attachments;
 
+  // references.entries()の要素を1つずつ取り出して処理する。
   for (const [index, reference] of references.entries()) {
     const stages: ResolverStageTrace[] = [listStage];
     const selection = selectAttachment(reference, all);

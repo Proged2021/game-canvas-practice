@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 開発用コマンドに、プロジェクト内の書き込み先などの環境を用意するファイルです。
 set -euo pipefail
 
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -1,3 +1,5 @@
+// ページを閉じたあとに遅れて届くAI応答の扱いを確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -17,10 +19,14 @@ function deferred() {
   return { promise, resolve };
 }
 
+// harnessの中で行うこと。
+// ・イベントが起きたときに実行する処理を登録する。
+// ・SQLの指定位置へ値を渡す。
 function harness(delayAt) {
   const window = new EventTarget(), calls = [], events = [];
   const reachedDelay = deferred(), releaseDelay = deferred();
   let responseWire;
+  // イベントが起きたときに実行する処理を登録する。
   window.addEventListener('lllmaccessrevoked', event => events.push(event.detail));
   window.fetch = async (input, options = {}) => {
     const url = new URL(input, origin), body = options.body ? JSON.parse(options.body) : null;

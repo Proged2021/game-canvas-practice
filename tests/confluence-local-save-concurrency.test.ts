@@ -1,3 +1,5 @@
+// 本文と画像参照の同時更新・競合時の整合性を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFile, readdir } from "node:fs/promises";
@@ -49,12 +51,15 @@ function deferred() {
   return { promise, resolve };
 }
 
+// 準備したデータベース操作を実行する。
 function fixture(t: { after(callback: () => void): void }, { initial = true, images = false } = {}) {
   const sqlite = new DatabaseSync(":memory:");
   t.after(() => sqlite.close());
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const run = (sql: string, ...values: SQLInputValue[]) => sqlite.prepare(sql).run(...values);
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,'demo','デモ','account:alice')", W);
   run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,'alice','owner')", W);
   run("INSERT INTO scenes (id,workspace_id,title,markdown,revision,updated_by) VALUES (?,?,'場面',?,4,'account:alice')", SCENE, W, RIGHT);

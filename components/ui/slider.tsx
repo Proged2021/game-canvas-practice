@@ -1,3 +1,5 @@
+// つまみで数値を選ぶ入力に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,6 +7,9 @@ import { Slider as SliderPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Sliderの中で行うこと。
+// ・依存する値が変わるまで計算結果を使い回す。
+// ・表示する画面の構造を組み立てる。
 function Slider({
   className,
   defaultValue,
@@ -13,6 +18,7 @@ function Slider({
   max = 100,
   ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
+  // 依存する値が変わるまで計算結果を使い回す。得られた値を_valuesに入れる。
   const _values = React.useMemo(
     () =>
       Array.isArray(value)

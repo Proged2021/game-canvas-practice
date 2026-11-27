@@ -1,3 +1,5 @@
+// 招待リンク・参加申請・参加者管理の画面を表示するファイルです。
+
 "use client";
 
 import { WorkspaceMemberManager } from "@/components/workspace-member-manager";
@@ -9,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceInvitationsDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     slug,

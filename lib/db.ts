@@ -1,12 +1,17 @@
+// DBへの入口と、一覧・参加情報・編集画面用データを読み込む処理を用意するファイルです。
+
 import { env } from "cloudflare:workers";
 
+// Roleで受け付ける値を「owner」「editor」「viewer」に限定する。
 export type Role = "owner" | "editor" | "viewer";
 
 export function db(): D1Database {
+  // 「!env.DB」の場合は、処理を続けずにエラーを出す。
   if (!env.DB) throw new Error("D1 database binding is unavailable");
   return env.DB;
 }
 
+// WorkspaceSummaryで扱う項目を定義する。主な項目はslug・name・role・scene_count。
 export type WorkspaceSummary = {
   slug: string;
   name: string;
@@ -14,6 +19,7 @@ export type WorkspaceSummary = {
   scene_count: number;
 };
 
+// WorkspaceSceneRowで扱う項目を定義する。主な項目はid・title・confluence_page_url・markdown。
 type WorkspaceSceneRow = {
   id: string;
   title: string;
@@ -25,6 +31,7 @@ type WorkspaceSceneRow = {
   updated_at: string;
 };
 
+// RecoverableSceneRowで扱う項目を定義する。主な項目はid・title・position・deleted_at。
 type RecoverableSceneRow = {
   id: string;
   title: string;
@@ -34,6 +41,7 @@ type RecoverableSceneRow = {
   delete_expires_at: string;
 };
 
+// ActiveInvitationRowで扱う項目を定義する。主な項目はid・role・status・expires_at。
 type ActiveInvitationRow = {
   id: string;
   role: "editor" | "viewer";
@@ -42,6 +50,7 @@ type ActiveInvitationRow = {
   created_at: string;
 };
 
+// WorkspaceMemberRowで扱う項目を定義する。主な項目はrole・display_name・is_current・created_at。
 type WorkspaceMemberRow = {
   role: Role;
   display_name: string | null;
@@ -49,6 +58,7 @@ type WorkspaceMemberRow = {
   created_at: string;
 };
 
+// PendingJoinRequestRowで扱う項目を定義する。主な項目はid・confirmation_code・status・created_at。
 type PendingJoinRequestRow = {
   id: string;
   confirmation_code: string;
@@ -58,6 +68,7 @@ type PendingJoinRequestRow = {
   role: "editor" | "viewer";
 };
 
+// WorkspaceConnectionRowで扱う項目を定義する。主な項目はcloud_url・attachment_scope_granted・last_error・connected。
 type WorkspaceConnectionRow = {
   cloud_url: string | null;
   attachment_scope_granted: number;
@@ -65,6 +76,9 @@ type WorkspaceConnectionRow = {
   connected: 0 | 1;
 };
 
+// listWorkspacesの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function listWorkspaces(accountKey: string) {
   const result = await db()
     .prepare(
@@ -80,6 +94,9 @@ export async function listWorkspaces(accountKey: string) {
   return result.results;
 }
 
+// getMembershipの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function getMembership(slug: string, accountKey: string) {
   return db()
     .prepare(
@@ -99,6 +116,9 @@ export async function getMembership(slug: string, accountKey: string) {
     }>();
 }
 
+// loadWorkspaceDataの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function loadWorkspaceData(
   membership: {
     workspace_id: string;

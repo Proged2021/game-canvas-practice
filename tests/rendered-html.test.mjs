@@ -1,3 +1,5 @@
+// 出力されたHTMLの日本語情報と認証画面を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

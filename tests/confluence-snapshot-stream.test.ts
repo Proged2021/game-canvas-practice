@@ -1,3 +1,5 @@
+// 画像識別情報の照合と曖昧な候補の扱いを確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { dedupeConfluenceImageReferences, fetchConfluenceImageSnapshots } from "../lib/confluence-snapshot.ts";
@@ -7,15 +9,18 @@ const pageId = "19791960";
 const png = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const connection = { cloudId: "cloud", cloudUrl: "https://tenant.atlassian.net", pageId, token: "test-token" };
 
+// attachmentはid・filename・fileIdを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function attachment(id: string, filename: string, fileId = `file-${id}`) {
   return { id, pageId, title: filename, fileId, mediaType: "image/png", fileSize: png.byteLength,
     downloadLink: `/wiki/download/attachments/${pageId}/${encodeURIComponent(filename)}` };
 }
 
+// referenceはfilename・idsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function reference(filename: string, ids: { attachmentId?: string; fileId?: string } = {}): ConfluenceImageReference {
   return { filename, normalizedFilename: filename.toLowerCase(), ...ids };
 }
 
+// imageFetcherはattachments・requestsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function imageFetcher(attachments: ReturnType<typeof attachment>[], requests: string[] = []) {
   return (async (input: string | URL | Request) => {
     const url = new URL(String(input));

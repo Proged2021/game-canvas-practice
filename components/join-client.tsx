@@ -1,3 +1,5 @@
+// 招待URLを読み取り、ワークスペースへの参加申請を送るファイルです。
+
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
@@ -6,6 +8,7 @@ import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+// JoinResultで扱う項目を定義する。主な項目はid・confirmationCode・workspaceName・role。
 type JoinResult = {
   id: string;
   confirmationCode: string;
@@ -14,9 +17,12 @@ type JoinResult = {
   status: "pending";
 };
 
+// 文字列の前後にある空白を取り除く。
 function tokenFromValue(value: string) {
+  // 文字列の前後にある空白を取り除く。得られた値をtrimmedに入れる。
   const trimmed = value.trim();
   if (/^[A-Za-z0-9_-]{43}$/.test(trimmed)) return trimmed;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const url = new URL(trimmed);
     return new URLSearchParams(url.hash.slice(1)).get("token") ?? "";
@@ -25,12 +31,20 @@ function tokenFromValue(value: string) {
   }
 }
 
+// JoinClientの中で行うこと。
+// ・表示の反映後に動く処理を登録する。
+// ・表示する画面の構造を組み立てる。
 export function JoinClient() {
+  // valueが現在の状態、setValueがその更新をReactへ知らせる関数。
   const [value, setValue] = useState("");
+  // loadingが現在の状態、setLoadingがその更新をReactへ知らせる関数。
   const [loading, setLoading] = useState(false);
+  // errorが現在の状態、setErrorがその更新をReactへ知らせる関数。
   const [error, setError] = useState("");
+  // resultが現在の状態、setResultがその更新をReactへ知らせる関数。
   const [result, setResult] = useState<JoinResult | null>(null);
 
+  // 表示の反映後に動く処理を登録する。
   useEffect(() => {
     const token = new URLSearchParams(location.hash.slice(1)).get("token");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- Read the URL fragment only after client hydration.

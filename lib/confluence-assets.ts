@@ -1,7 +1,10 @@
+// 場面に属する画像を、世代を区別して保存するための処理を用意するファイルです。
+
 import { db } from "./db.ts";
 import { chunkAssetBytes } from "./confluence-asset-bytes.ts";
 export { chunkAssetBytes, joinAssetChunks, createStoredAssetResponse, CONFLUENCE_ASSET_CHUNK_BYTES } from "./confluence-asset-bytes.ts";
 
+// StoredConfluenceAssetで扱う項目を定義する。主な項目はassetKey・filename・mime・bytes。
 export type StoredConfluenceAsset = {
   assetKey: string;
   filename: string;
@@ -12,6 +15,10 @@ export type StoredConfluenceAsset = {
   slotKey?: string;
 };
 
+// stageSceneAssetsの中で行うこと。
+// ・準備したデータベース操作を実行する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function stageSceneAssets(input: {
   workspaceId: string;
   sceneId: string;
@@ -20,7 +27,9 @@ export async function stageSceneAssets(input: {
   assets: StoredConfluenceAsset[];
 }) {
   const database = db();
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
+    // input.assetsの要素を1つずつ取り出して処理する。
     for (const asset of input.assets) {
       await database.prepare(`INSERT INTO scene_confluence_assets
         (asset_key,workspace_id,scene_id,page_id,original_filename,mime,byte_size,sha256,generation,provenance,slot_key)
@@ -42,11 +51,16 @@ export async function stageSceneAssets(input: {
   }
 }
 
+// discardSceneAssetGenerationの中で行うこと。
+// ・準備したデータベース操作を実行する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function discardSceneAssetGeneration(workspaceId: string, sceneId: string, generation: string) {
   await db().prepare("DELETE FROM scene_confluence_assets WHERE workspace_id=?1 AND scene_id=?2 AND generation=?3")
     .bind(workspaceId, sceneId, generation).run();
 }
 
+// ManualAssetMappingで扱う項目を定義する。主な項目はslot_key・asset_key・mime・byte_size。
 export type ManualAssetMapping = {
   slot_key: string;
   asset_key: string;
@@ -54,6 +68,9 @@ export type ManualAssetMapping = {
   byte_size: number;
 };
 
+// loadManualSceneAssetsの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function loadManualSceneAssets(workspaceId: string, sceneId: string, pageId: string) {
   const rows = await db().prepare(`SELECT m.slot_key,m.asset_key,a.mime,a.byte_size
     FROM scene_confluence_sources src
@@ -65,6 +82,10 @@ export async function loadManualSceneAssets(workspaceId: string, sceneId: string
   return rows.results;
 }
 
+// stageManualSceneAssetsの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
+// ・各要素を変換して新しい配列を作る。
 export async function stageManualSceneAssets(input: {
   workspaceId: string;
   sceneId: string;
@@ -78,6 +99,7 @@ export async function stageManualSceneAssets(input: {
     WHERE workspace_id=?1 AND scene_id=?2 AND page_id=?3`)
     .bind(input.workspaceId, input.sceneId, input.pageId)
     .first<{ manual_generation: string | null }>();
+  // 「!source」の場合は、処理を続けずにエラーを出す。
   if (!source) throw new Error("SCENE_CONFLUENCE_SOURCE_NOT_FOUND");
   const previous = source.manual_generation
     ? await database.prepare(`SELECT slot_key,asset_key FROM scene_confluence_manual_assets
@@ -94,7 +116,9 @@ export async function stageManualSceneAssets(input: {
     assets: input.assets.map((asset) => ({ ...asset, provenance: "manual" as const })),
   });
   const mapping = new Map(previous.results.map((row) => [row.slot_key, row.asset_key]));
+  // replacementsの要素を1つずつ取り出して処理する。
   for (const [slotKey, assetKey] of replacements) mapping.set(slotKey, assetKey);
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     await database.batch([
       ...[...mapping].map(([slotKey, assetKey]) => database.prepare(`INSERT INTO scene_confluence_manual_assets

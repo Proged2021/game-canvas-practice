@@ -1,3 +1,5 @@
+// 表・脚注・数式・図などを含むMarkdown表示を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +18,9 @@ import {
 } from "../lib/markdown-plugins.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
+// renderが呼ばれるとrenderToStaticMarkupへ処理を渡す。
 const render = (markdown: string) => renderToStaticMarkup(React.createElement(ReactMarkdown, {
   remarkPlugins: [remarkGfm, remarkMath, remarkPlotlineCallouts, remarkPlotlineBreaks],
   rehypePlugins: [[rehypeKatex, { strict: "error", trust: false, throwOnError: false, maxSize: 20, maxExpand: 1000 }]],

@@ -1,3 +1,5 @@
+// Confluence由来のストーリー本文と、手元で編集する本文を表示するファイルです。
+
 "use client";
 
 import { AlertCircle, Check, ClipboardPaste, ChevronDown, ExternalLink, FileText, Image as ImageIcon, Link2, Loader2, Pencil, RotateCcw, Upload, X } from "lucide-react";
@@ -11,6 +13,7 @@ import type { WorkspaceViewModel } from './view-model';
 import { LocalStoryResetDialog } from './local-story-reset-dialog';
 import { ConfluenceSyncConfirmDialog } from './confluence-sync-confirm-dialog';
 
+// 表示する画面の構造を組み立てる。
 export function StoryPane({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     editMode,

@@ -1,3 +1,4 @@
+# WindowsでAI制御側の起動手順を実行するファイルです。
 param([switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# 依存物のインストールを、同時実行と時間制限を管理して行うファイルです。
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -1,3 +1,5 @@
+// 入力欄・ラベル・説明・エラーのまとまりに使う共通部品を用意するファイルです。
+
 "use client"
 
 import { useMemo } from "react"
@@ -7,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 
+// 表示する画面の構造を組み立てる。
 function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   return (
     <fieldset
@@ -21,6 +24,7 @@ function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldLegend({
   className,
   variant = "legend",
@@ -41,6 +45,7 @@ function FieldLegend({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -78,6 +83,7 @@ const fieldVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Field({
   className,
   orientation = "vertical",
@@ -94,6 +100,7 @@ function Field({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -107,6 +114,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldLabel({
   className,
   ...props
@@ -125,6 +133,7 @@ function FieldLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -138,6 +147,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -153,6 +163,7 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FieldSeparator({
   children,
   className,
@@ -183,6 +194,9 @@ function FieldSeparator({
   )
 }
 
+// FieldErrorの中で行うこと。
+// ・依存する値が変わるまで計算結果を使い回す。
+// ・表示する画面の構造を組み立てる。
 function FieldError({
   className,
   children,
@@ -191,6 +205,7 @@ function FieldError({
 }: React.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>
 }) {
+  // 依存する値が変わるまで計算結果を使い回す。得られた値をcontentに入れる。
   const content = useMemo(() => {
     if (children) {
       return children
@@ -218,6 +233,7 @@ function FieldError({
     )
   }, [children, errors])
 
+  // 「!content」の場合は、ここで結果を返して後続の処理に進まない。
   if (!content) {
     return null
   }

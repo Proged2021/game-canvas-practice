@@ -1,3 +1,5 @@
+// ワークスペースの各領域と確認ダイアログを組み合わせて表示するファイルです。
+
 "use client";
 
 import { AlertCircle } from "lucide-react";
@@ -12,6 +14,7 @@ import { SceneDeleteDialog } from './scene-delete-dialog';
 import { SceneEditor } from './scene-editor';
 import { SceneCreateDialog } from './scene-create-dialog';
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceScreen({ workspace }: { workspace: WorkspaceViewModel }) {
   const { error, setError } = workspace;
   return (

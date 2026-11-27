@@ -1,3 +1,5 @@
+// HTTPS証明書の検証と、テスト用CAの扱いを確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -11,6 +13,7 @@ test('Agent preserves custom TLS rejection while explicit test-CA requests still
   const server=createServer({cert,key},(_request,response)=>response.end('synthetic-localhost-response'));
   const agents=[];
   let checks=0;
+  // 処理の成否にかかわらず、最後にfinallyの処理が動く。
   try{
     server.listen(0,'127.0.0.1');
     await once(server,'listening');

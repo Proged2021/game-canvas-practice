@@ -1,3 +1,5 @@
+// 権限が取り消された要求をPCの処理へ渡さない条件を確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -39,11 +41,13 @@ test('an authorized response preserves the route allowlist and strips backend se
   res.writeHead(200,{'content-type':'application/json','set-cookie':'must-not-return'});
   res.end(JSON.stringify({models:[],memory:{},actionToken:'must-not-return',meshIp:'must-not-return'}));
  }),controller.signal);
+ // JSON文字列をJavaScriptの値へ戻す。得られた値をvalueに入れる。
  const value=JSON.parse(Buffer.from(result.body,'base64'));
  assert.equal(value.actionToken,'workspace');assert.equal(value.meshIp,undefined);assert.equal(result.headers['set-cookie'],undefined);
  for(const candidate of ['/api/tools/adrenalin','/api/private/keys','/internal/private/result/anything','/api/status?bypass=1','https://other.invalid/api/status'])assert.equal(allowed('POST',candidate)||allowed('GET',candidate),false);
 });
 
+// startupは{unsafeTls=false}を受け取り、returnに書いた結果を呼び出し元へ渡す。
 function startup({unsafeTls=false}={}){
  const pair=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
  let reads=0,fetchOptions,resolveFetch;
@@ -64,11 +68,13 @@ function startup({unsafeTls=false}={}){
 
 test('disabled TLS verification fails closed before opening connector identity or making a request',async()=>{
  const f=startup({unsafeTls:true});await settle();
+ // 処理の成否にかかわらず、最後にfinallyの処理が動く。
  try{assert.equal(f.getReads(),0);assert.equal(f.getOptions(),undefined);}finally{f.relay.close();}
 });
 
 test('the authenticated HTTPS relay explicitly refuses redirects',async()=>{
  const f=startup();
+ // 処理の成否にかかわらず、最後にfinallyの処理が動く。
  try{await f.fetched;assert.equal(f.getOptions().redirect,'error');assert.equal(f.getOptions().cache,'no-store');}finally{f.relay.close();}
 });
 

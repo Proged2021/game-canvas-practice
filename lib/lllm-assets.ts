@@ -1,3 +1,5 @@
+// AI STUDIOのJavaScriptとCSSを、文字列として名前ごとにまとめるファイルです。
+
 import relay from "../lllm/relay.js?raw";
 import studio from "../lllm/studio.js?raw";
 import queue from "../lllm/queue.js?raw";

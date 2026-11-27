@@ -1,3 +1,5 @@
+// 複数形式からの画像抽出と添付一覧の取得を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -10,6 +12,7 @@ import {
 } from "../lib/confluence-safe.ts";
 import { fetchAtlassianAttachmentBinary } from "../lib/confluence-image.ts";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("storageの5画像をentity・URL encoding・Unicode正規化込みで抽出する", () => {
@@ -65,6 +68,7 @@ test("添付一覧をcursor paginationで全件取得しpageId欠落とfileName�
 });
 
 test("添付一覧401/403を未照合ではなく再認証要求にする", async () => {
+  // [401, 403]の要素を1つずつ取り出して処理する。
   for (const status of [401, 403]) {
     const result = await fetchAllPageAttachments(
       "cloud-id",
@@ -78,6 +82,7 @@ test("添付一覧401/403を未照合ではなく再認証要求にする", asyn
 
 test("view download URL・storage filename・media API参照の5件をproxyへ照合する", () => {
   const filenames = Array.from({ length: 5 }, (_, index) => `image-20260718-${String(92539 + index).padStart(6, "0")}.png`);
+  // 各要素を変換して新しい配列を作る。得られた値をattachmentsに入れる。
   const attachments = filenames.map((filename, index) => ({
     id: `att-${index}`,
     title: "",

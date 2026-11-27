@@ -1,3 +1,5 @@
+// ブラウザーから暗号化した要求を中継へ渡し、結果を受け取るファイルです。
+
 /* No persistent browser storage. Every request is sealed for the user's server. */
 (() => {
   'use strict';

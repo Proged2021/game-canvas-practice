@@ -1,3 +1,5 @@
+// 手元の本文中の画像URLと、保存画像の対応を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,6 +11,7 @@ import { safeMarkdownUrl } from "../lib/markdown-plugins.ts";
 import { buildAvailableImageSlots, resolveStoredImageSources } from "../lib/confluence-manual-images.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 const src = "/api/workspaces/workspace-1/scenes/scene-1/confluence/assets/" + "a".repeat(32);
 const slots = [{ slotKey: "1".repeat(32), label: "画像 1.png", status: "saved", src }];

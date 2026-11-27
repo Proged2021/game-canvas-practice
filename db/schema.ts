@@ -1,4 +1,7 @@
+// ワークスペース・場面・参加者・画像などを保存するDBの構造を定義するファイルです。
+
 import { sql } from "drizzle-orm";
+export { emailAuthUser, emailAuthSession, emailAuthAccount, emailAuthVerification, emailAuthRateLimit } from "./email-auth-schema";
 import {
   blob,
   index,
@@ -9,6 +12,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
+// D1のworkspacesテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaces = sqliteTable("workspaces", {
   id: text("id").primaryKey(),
   slug: text("slug").notNull().unique(),
@@ -22,6 +26,7 @@ export const workspaces = sqliteTable("workspaces", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
+// D1のmembersテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const members = sqliteTable(
   "members",
   {
@@ -41,6 +46,7 @@ export const members = sqliteTable(
   ],
 );
 
+// D1のscenesテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const scenes = sqliteTable(
   "scenes",
   {
@@ -72,6 +78,7 @@ export const scenes = sqliteTable(
   ],
 );
 
+// D1のconfluence_connectionsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const confluenceConnections = sqliteTable("confluence_connections", {
   workspaceId: text("workspace_id")
     .primaryKey()
@@ -96,6 +103,7 @@ export const confluenceConnections = sqliteTable("confluence_connections", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
+// D1のconfluence_attachmentsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const confluenceAttachments = sqliteTable(
   "confluence_attachments",
   {
@@ -114,6 +122,7 @@ export const confluenceAttachments = sqliteTable(
   ],
 );
 
+// D1のscene_confluence_sourcesテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceSources = sqliteTable(
   "scene_confluence_sources",
   {
@@ -141,6 +150,7 @@ export const sceneConfluenceSources = sqliteTable(
   ],
 );
 
+// D1のscene_confluence_local_editsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceLocalEdits = sqliteTable(
   "scene_confluence_local_edits",
   {
@@ -156,6 +166,7 @@ export const sceneConfluenceLocalEdits = sqliteTable(
   (table) => [index("scene_confluence_local_edits_workspace_idx").on(table.workspaceId, table.sceneId)],
 );
 
+// D1のscene_confluence_assetsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceAssets = sqliteTable(
   "scene_confluence_assets",
   {
@@ -178,6 +189,7 @@ export const sceneConfluenceAssets = sqliteTable(
   ],
 );
 
+// D1のscene_confluence_manual_assetsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceManualAssets = sqliteTable(
   "scene_confluence_manual_assets",
   {
@@ -197,6 +209,7 @@ export const sceneConfluenceManualAssets = sqliteTable(
   ],
 );
 
+// D1のscene_confluence_asset_chunksテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceAssetChunks = sqliteTable(
   "scene_confluence_asset_chunks",
   {
@@ -207,6 +220,7 @@ export const sceneConfluenceAssetChunks = sqliteTable(
   (table) => [primaryKey({ columns: [table.assetKey, table.chunkIndex] })],
 );
 
+// D1のmanual_image_upload_sessionsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const manualImageUploadSessions = sqliteTable(
   "manual_image_upload_sessions",
   {
@@ -237,6 +251,7 @@ export const manualImageUploadSessions = sqliteTable(
   ],
 );
 
+// D1のmanual_image_upload_chunksテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const manualImageUploadChunks = sqliteTable(
   "manual_image_upload_chunks",
   {
@@ -249,6 +264,7 @@ export const manualImageUploadChunks = sqliteTable(
   (table) => [primaryKey({ columns: [table.uploadId, table.chunkIndex] })],
 );
 
+// D1のscene_confluence_attachmentsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const sceneConfluenceAttachments = sqliteTable(
   "scene_confluence_attachments",
   {
@@ -276,6 +292,7 @@ export const sceneConfluenceAttachments = sqliteTable(
   ],
 );
 
+// D1のoauth_statesテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const oauthStates = sqliteTable("oauth_states", {
   state: text("state").primaryKey(),
   workspaceId: text("workspace_id")
@@ -289,6 +306,7 @@ export const oauthStates = sqliteTable("oauth_states", {
     .default(sql`CURRENT_TIMESTAMP`),
 });
 
+// D1のworkspace_invitationsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaceInvitations = sqliteTable(
   "workspace_invitations",
   {
@@ -318,6 +336,7 @@ export const workspaceInvitations = sqliteTable(
   ],
 );
 
+// D1のaccount_membershipsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const accountMemberships = sqliteTable(
   "account_memberships",
   {
@@ -335,6 +354,7 @@ export const accountMemberships = sqliteTable(
   ],
 );
 
+// D1のsecure_workspace_invitesテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const secureWorkspaceInvites = sqliteTable(
   "secure_workspace_invites",
   {
@@ -351,6 +371,7 @@ export const secureWorkspaceInvites = sqliteTable(
   (table) => [index("secure_workspace_invites_workspace_idx").on(table.workspaceId)],
 );
 
+// D1のworkspace_join_requestsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaceJoinRequests = sqliteTable(
   "workspace_join_requests",
   {
@@ -372,16 +393,19 @@ export const workspaceJoinRequests = sqliteTable(
   ],
 );
 
+// D1のowner_identity_migrationsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const ownerIdentityMigrations = sqliteTable("owner_identity_migrations", {
   workspaceSlug: text("workspace_slug").primaryKey(),
   migratedAccountKey: text("migrated_account_key").notNull(),
   migratedAt: text("migrated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
+// D1のworkspace_extensionsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaceExtensions = sqliteTable("workspace_extensions", {
   workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
   extensionId: text("extension_id").notNull(), enabled: integer("enabled").notNull().default(0),
 }, t => [primaryKey({ columns: [t.workspaceId, t.extensionId] })]);
+// D1のworkspace_extension_providersテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaceExtensionProviders = sqliteTable("workspace_extension_providers", {
   workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
   extensionId: text("extension_id").notNull(),
@@ -389,6 +413,7 @@ export const workspaceExtensionProviders = sqliteTable("workspace_extension_prov
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, table => [primaryKey({ columns: [table.workspaceId, table.extensionId] }),
   index("workspace_extension_providers_source").on(table.sourceWorkspaceId)]);
+// D1のworkspace_custom_extensionsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const workspaceCustomExtensions = sqliteTable("workspace_custom_extensions", {
   id: text("id").primaryKey(),
   workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
@@ -401,19 +426,23 @@ export const workspaceCustomExtensions = sqliteTable("workspace_custom_extension
   createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 }, table => [index("workspace_custom_extensions_scope").on(table.workspaceId, table.groupName, table.name)]);
+// D1のlllm_bridge_jobsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const lllmBridgeJobs = sqliteTable("lllm_bridge_jobs", {
   id: text("id").primaryKey(), workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
   accountKey: text("account_key").notNull(), state: text("state").notNull().default("uploading"),
   requestParts: integer("request_parts").notNull(), responseParts: integer("response_parts").notNull().default(0),
   createdAt: integer("created_at").notNull(), expiresAt: integer("expires_at").notNull(),
 }, t => [index("lllm_jobs_pending").on(t.state,t.createdAt)]);
+// D1のlllm_bridge_chunksテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const lllmBridgeChunks = sqliteTable("lllm_bridge_chunks", {
   jobId: text("job_id").notNull().references(() => lllmBridgeJobs.id, { onDelete: "cascade" }),
   direction: text("direction").notNull(), part: integer("part").notNull(), ciphertext: text("ciphertext").notNull(),
 }, t => [primaryKey({ columns: [t.jobId,t.direction,t.part] })]);
+// D1のlllm_bridge_stateテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const lllmBridgeState = sqliteTable("lllm_bridge_state", {
   id: text("id").primaryKey(), lastSeen: integer("last_seen").notNull(),
 });
+// D1のlllm_browser_authorizationsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const lllmBrowserAuthorizations = sqliteTable("lllm_browser_authorizations", {
   tokenHash: text("token_hash").primaryKey(),
   kind: text("kind", { enum: ["grant", "session"] }).notNull(),
@@ -423,6 +452,7 @@ export const lllmBrowserAuthorizations = sqliteTable("lllm_browser_authorization
   expiresAt: integer("expires_at").notNull(),
 }, table => [index("lllm_browser_authorizations_expiry").on(table.expiresAt),
   index("lllm_browser_authorizations_actor").on(table.workspaceId, table.accountKey, table.kind, table.expiresAt)]);
+// D1のlllm_browser_job_sessionsテーブルに保存する列と、重複や関連付けの条件を定義する。
 export const lllmBrowserJobSessions = sqliteTable("lllm_browser_job_sessions", {
   jobId: text("job_id").primaryKey().references(() => lllmBridgeJobs.id, { onDelete: "cascade" }),
   sessionHash: text("session_hash").notNull().references(() => lllmBrowserAuthorizations.tokenHash, { onDelete: "cascade" }),

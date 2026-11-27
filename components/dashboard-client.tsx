@@ -1,3 +1,5 @@
+// ダッシュボードの表示部品と、一覧・検索・作成・削除の操作を組み合わせるファイルです。
+
 "use client";
 
 import type { WorkspaceSummary } from "@/lib/db";
@@ -13,6 +15,7 @@ import { useWorkspaceSearch } from "./dashboard/use-workspace-search";
 import { useWorkspaceEditor } from "./dashboard/use-workspace-editor";
 import { useWorkspaceDeletion } from "./dashboard/use-workspace-deletion";
 
+// 表示する画面の構造を組み立てる。
 export function DashboardClient({ signOutPath, initialWorkspaces }: {
   signOutPath: string;
   initialWorkspaces: WorkspaceSummary[];

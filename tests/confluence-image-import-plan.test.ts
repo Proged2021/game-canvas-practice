@@ -1,8 +1,11 @@
+// 画像と本文内の画像位置の対応付けを確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { planConfluenceImageImport } from "../lib/confluence-image-import-plan.ts";
 import type { SnapshotImage } from "../lib/confluence-snapshot.ts";
 
+// imageはassetKey・filename・sha256を受け取り、returnに書いた結果を呼び出し元へ渡す。
 function image(assetKey: string, filename: string, sha256 = assetKey): SnapshotImage {
   return {
     assetKey,
@@ -137,7 +140,9 @@ test("planning is deterministic and leaves frozen inputs, order, maps, and bytes
   const savedSlots = new Map<string, string>();
   const assets = [first, second];
   const before = structuredClone({ slots, savedSlots, assets });
+  // assetsの要素を1つずつ取り出して処理する。
   for (const asset of assets) { Object.freeze(asset.reference); Object.freeze(asset); }
+  // slotsの要素を1つずつ取り出して処理する。
   for (const slot of slots) Object.freeze(slot);
   Object.freeze(assets);
   Object.freeze(slots);

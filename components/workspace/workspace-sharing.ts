@@ -1,8 +1,11 @@
+// 表示名の保存・招待発行・申請の承認や拒否などの操作を作るファイルです。
+
 import { FormEvent } from "react";
 import { copyTextWithFallback } from "@/lib/clipboard";
 import type { WorkspaceData } from './types';
 import type { WorkspaceState } from './use-workspace-state';
 
+// WorkspaceSharingContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type WorkspaceSharingContext = Pick<
   WorkspaceState,
   | "displayNameSaving"
@@ -31,6 +34,7 @@ export type WorkspaceSharingContext = Pick<
   load: () => Promise<void>;
 };
 
+// createWorkspaceSharingはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createWorkspaceSharing(context: WorkspaceSharingContext) {
   const {
     displayName,

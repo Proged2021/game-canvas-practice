@@ -1,8 +1,11 @@
+// Confluence認証・同期・取得先の確認を確認するテストを定義するファイルです。
+
 import { readWorkspaceFeature, readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("OAuth status is secret-safe and uses the exact production callback", async () => {

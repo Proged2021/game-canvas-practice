@@ -1,3 +1,5 @@
+// 開発・ビルド時に使うVite、Vinext、Cloudflareの設定をまとめるファイルです。
+
 import vinext from "vinext";
 import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";

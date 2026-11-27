@@ -1,3 +1,6 @@
+// 本文内の画像参照を見つけ、挿入・削除・リンク先の書き換えを行うファイルです。
+
+// LocalImageSlotで扱う項目を定義する。主な項目はslotKey・label・src・aliases。src・aliasesは省略できる。
 export type LocalImageSlot = {
   slotKey: string;
   label: string;
@@ -5,6 +8,7 @@ export type LocalImageSlot = {
   aliases?: string[];
 };
 
+// LocalMarkdownImageで扱う項目を定義する。主な項目はstart・end・alt・source。
 export type LocalMarkdownImage = {
   start: number;
   end: number;
@@ -14,9 +18,14 @@ export type LocalMarkdownImage = {
 };
 
 function decodeOnce(value: string) {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try { return decodeURIComponent(value); } catch { return value; }
 }
 
+// normalizeLocalImageFilenameの中で行うこと。
+// ・文字列の前後にある空白を取り除く。
+// ・条件を満たす要素だけを残す。
+// ・文字やデータの表記を比較できる形にそろえる。
 export function normalizeLocalImageFilename(value: string) {
   const decoded = decodeOnce(value.trim()).replace(/[?#].*$/, "").replaceAll("\\", "/");
   const basename = decoded.split("/").filter(Boolean).at(-1) ?? "";
@@ -24,6 +33,7 @@ export function normalizeLocalImageFilename(value: string) {
 }
 
 function sourceFilename(value: string) {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const url = new URL(value, "https://game-canvas.local");
     return normalizeLocalImageFilename(url.pathname);
@@ -32,17 +42,21 @@ function sourceFilename(value: string) {
   }
 }
 
+// attributeはtag・nameを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function attribute(tag: string, name: string) {
   const match = tag.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
   return match?.[1] ?? match?.[2] ?? "";
 }
 
+// replaceSrcAttributeはtag・valueを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function replaceSrcAttribute(tag: string, value: string) {
   const pattern = /(\bsrc\s*=\s*)(?:"[^"]*"|'[^']*')/i;
+  // 「pattern.test(tag)」の場合は、ここで結果を返して後続の処理に進まない。
   if (pattern.test(tag)) return tag.replace(pattern, `$1"${value}"`);
   return tag.replace(/\s*\/?>$/, (ending) => ` src="${value}"${ending}`);
 }
 
+// 条件を満たす要素だけを残す。
 function createSlotMatcher(slots: LocalImageSlot[], includeMissing = false) {
   const candidates = includeMissing ? slots : slots.filter((slot) => Boolean(slot.src));
   const used = new Set<string>();
@@ -70,6 +84,7 @@ function createSlotMatcher(slots: LocalImageSlot[], includeMissing = false) {
   };
 }
 
+// markdownDestinationはinnerを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function markdownDestination(inner: string) {
   const leading = inner.match(/^\s*/)?.[0] ?? "";
   const body = inner.slice(leading.length);
@@ -118,14 +133,17 @@ export function extractLocalMarkdownImages(markdown: string): LocalMarkdownImage
   return images.sort((left, right) => left.start - right.start);
 }
 
+// 文字列の前後にある空白を取り除く。
 function safeMarkdownLabel(filename: string) {
   return filename.replace(/[\[\]\r\n]/g, " ").trim() || "画像";
 }
 
+// 文字列の前後にある空白を取り除く。
 function safeMarkdownDestination(filename: string) {
   return filename.replace(/[<>\r\n]/g, "").trim() || "image";
 }
 
+// insertLocalMarkdownImageはmarkdown・position・filenameを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function insertLocalMarkdownImage(markdown: string, position: number, filename: string) {
   const at = Math.max(0, Math.min(markdown.length, position));
   const token = `![${safeMarkdownLabel(filename)}](<${safeMarkdownDestination(filename)}>)`;
@@ -137,6 +155,7 @@ export function insertLocalMarkdownImage(markdown: string, position: number, fil
   return { markdown: value, cursor: before.length + prefix.length + token.length };
 }
 
+// removeLocalMarkdownImageはmarkdown・imageを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function removeLocalMarkdownImage(markdown: string, image: Pick<LocalMarkdownImage, "start" | "end">) {
   const start = Math.max(0, Math.min(markdown.length, image.start));
   const end = Math.max(start, Math.min(markdown.length, image.end));

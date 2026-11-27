@@ -1,5 +1,8 @@
+// ページが見つからないときの案内を表示するファイルです。
+
 import { ArrowLeft, BookOpen } from "lucide-react";
 
+// 表示する画面の構造を組み立てる。
 export default function NotFound() {
   return <main className="login-shell">
     <section className="login-card" aria-labelledby="not-found-title">

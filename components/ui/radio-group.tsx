@@ -1,3 +1,5 @@
+// 複数候補から1つを選ぶラジオボタンに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,6 +8,7 @@ import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function RadioGroup({
   className,
   ...props
@@ -19,6 +22,7 @@ function RadioGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function RadioGroupItem({
   className,
   ...props

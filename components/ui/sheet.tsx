@@ -1,3 +1,5 @@
+// 画面の端に重ねて開くパネルに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,28 +8,33 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetTrigger({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
   return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetClose({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Close>) {
   return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
   return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetOverlay({
   className,
   ...props
@@ -44,6 +51,7 @@ function SheetOverlay({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetContent({
   className,
   children,
@@ -85,6 +93,7 @@ function SheetContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -95,6 +104,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -105,6 +115,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetTitle({
   className,
   ...props
@@ -118,6 +129,7 @@ function SheetTitle({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SheetDescription({
   className,
   ...props

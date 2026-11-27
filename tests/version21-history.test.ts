@@ -1,3 +1,5 @@
+// 場面ごとの編集履歴と、元に戻す・やり直す操作を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";

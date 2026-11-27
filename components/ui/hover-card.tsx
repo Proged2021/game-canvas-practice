@@ -1,3 +1,5 @@
+// 対象へポインターを合わせたときの補足表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,12 +7,14 @@ import { HoverCard as HoverCardPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function HoverCard({
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
   return <HoverCardPrimitive.Root data-slot="hover-card" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function HoverCardTrigger({
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {
@@ -19,6 +23,7 @@ function HoverCardTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function HoverCardContent({
   className,
   align = "center",

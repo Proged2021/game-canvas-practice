@@ -1,3 +1,5 @@
+// 保存済みの自動・手動画像と本文中の位置の対応を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -20,10 +22,13 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const migrations = await Promise.all((await readdir(path.join(root, "drizzle"))).filter(file => file.endsWith(".sql")).sort()
   .map(file => readFile(path.join(root, "drizzle", file), "utf8")));
 
+// 準備したデータベース操作を実行する。
 function fixture() {
   const sqlite = new DatabaseSync(":memory:"); sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const sql of migrations) sqlite.exec(sql);
   const run = (sql: string, ...values: any[]) => sqlite.prepare(sql).run(...values);
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,?,?,'account:alice')", W, W, "合成ワークスペース");
   run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,'alice','owner')", W);
   run("INSERT INTO scenes (id,workspace_id,title,markdown,updated_by) VALUES (?,?,'合成場面','','account:alice')", S, W);
@@ -142,6 +147,7 @@ test("real upload replacement, GET, local edit and deletion preserve automatic g
   assert.ok(result.source.local_markdown.includes(replacement));
   const context = { params: Promise.resolve({ slug: W, sceneId: S }) };
   const get = () => runtime.getSource(new Request(`https://game-canvas.local/api/workspaces/${W}/confluence/scenes/${S}`), context);
+  // JSONとして応答を読み書きする。得られた値をcurrentに入れる。
   const current = await (await get()).json(); assert.equal(current.slots[0].src, result.slots[0].src);
   const save = (value: string, revision: number) => runtime.saveLocal(new Request(`https://game-canvas.local/api/workspaces/${W}/confluence/scenes/${S}/local`, {
     method: "PATCH", headers: { origin: "https://game-canvas.local", "content-type": "application/json", "x-plotline-csrf": "confluence-local-edit" },

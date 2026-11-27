@@ -1,3 +1,5 @@
+// 短い状態ラベルに使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
@@ -26,6 +28,7 @@ const badgeVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Badge({
   className,
   variant = "default",

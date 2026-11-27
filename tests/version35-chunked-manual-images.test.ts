@@ -1,3 +1,5 @@
+// 画像の分割送信と、セッションの利用権限を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -5,8 +7,10 @@ import { readFile } from "node:fs/promises";
 import { normalizeManualFilename, validateManualImage } from "../lib/confluence-manual-images.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
+// pngはsizeを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function png(size = 24) {
   const bytes = new Uint8Array(Math.max(24, size));
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10], 0);
@@ -36,6 +40,7 @@ test("開始・chunk・確定・取消の全routeが共通membership認可を再
     "app/api/workspaces/[slug]/confluence/scenes/[sceneId]/images/uploads/[uploadId]/complete/route.ts",
     "app/api/workspaces/[slug]/confluence/scenes/[sceneId]/images/uploads/[uploadId]/route.ts",
   ];
+  // pathsの要素を1つずつ取り出して処理する。
   for (const path of paths) {
     const source = await read(path);
     assert.match(source, /authorizeWorkspace\(slug, \["owner", "editor"\]\)/, path);

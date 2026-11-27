@@ -1,9 +1,12 @@
+// 所有者の削除確認と、関連データの削除を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("ownerカードだけに開くリンクとは独立した削除ボタンを描画する", async () => {
@@ -93,8 +96,10 @@ test("D1 transactional batchはworkspace所属テーブルの対象データを�
     read("db/schema.ts"),
     read("lib/workspace-deletion.ts"),
   ]);
+  // 各要素を変換して新しい配列を作る。得られた値をtablesに入れる。
   const tables = [...schema.matchAll(/sqliteTable\(\s*"([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(tables).size, 27);
+  // new Set(tables)の要素を1つずつ取り出して処理する。
   for (const table of new Set(tables)) {
     // Connector heartbeat belongs to the server, not to a workspace.
     if (table === "lllm_bridge_state") continue;

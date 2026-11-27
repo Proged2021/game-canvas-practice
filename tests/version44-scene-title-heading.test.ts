@@ -1,3 +1,5 @@
+// ストーリー表示の見出しと、選択中の場面名を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readWorkspaceFeature } from "./helpers/workspace-source.mjs";

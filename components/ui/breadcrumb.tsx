@@ -1,13 +1,17 @@
+// 現在位置までの階層リンクに使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { ChevronRight, MoreHorizontal } from "lucide-react"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Breadcrumb({ ...props }: React.ComponentProps<"nav">) {
   return <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
     <ol
@@ -21,6 +25,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -31,6 +36,7 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbLink({
   asChild,
   className,
@@ -49,6 +55,7 @@ function BreadcrumbLink({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -62,6 +69,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbSeparator({
   children,
   className,
@@ -80,6 +88,7 @@ function BreadcrumbSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BreadcrumbEllipsis({
   className,
   ...props

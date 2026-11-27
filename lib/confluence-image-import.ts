@@ -1,3 +1,5 @@
+// Confluenceから場面用の画像を取り込み、保存と本文への反映を進めるファイルです。
+
 import { chunkAssetBytes } from "./confluence-asset-bytes.ts";
 import { buildAvailableImageSlots, MAX_MANUAL_IMAGES_PER_SCENE, MAX_MANUAL_SCENE_BYTES, normalizeManualFilename, rewriteConfluenceSlotSources } from "./confluence-manual-images.ts";
 import { extractConfluenceAdfImageReferences, extractConfluenceHtmlImageReferences, extractConfluenceStorageImageReferences, normalizeConfluenceFilename } from "./confluence-safe.ts";
@@ -9,11 +11,14 @@ export class ConfluenceImageImportError extends Error {
   status: number;
   constructor(code: string, message: string, status = 422) { super(message); this.code=code; this.status=status; }
 }
+// normalizedNameが呼ばれるとnormalizeManualFilenameへ処理を渡す。
 const normalizedName = (value: string) => normalizeManualFilename(normalizeConfluenceFilename(value));
 
+// Contextで扱う項目を定義する。主な項目はpageId・pageUrl・syncedHtml・manualGeneration。
 type Context = { pageId: string; pageUrl: string; syncedHtml: string; manualGeneration: string | null;
   assetGeneration: string | null; localMarkdown: string | null; localHtml: string | null;
   localRevision: number | null; sceneMarkdown: string; sceneRevision: number };
+// Storedで扱う項目を定義する。主な項目はslot_key・asset_key・original_filename・byte_size。
 type Stored = { slot_key: string | null; asset_key: string; original_filename: string; byte_size: number };
 const contextSql = `SELECT json_object('pageId',src.page_id,'pageUrl',src.page_url,'syncedHtml',src.synced_html,
   'manualGeneration',src.manual_generation,'assetGeneration',src.asset_generation,
@@ -23,6 +28,10 @@ const contextSql = `SELECT json_object('pageId',src.page_id,'pageUrl',src.page_u
   LEFT JOIN scene_confluence_local_edits local ON local.scene_id=src.scene_id AND local.workspace_id=src.workspace_id AND local.page_id=src.page_id
   WHERE src.workspace_id=?1 AND src.scene_id=?2`;
 
+// importConfluenceSceneImagesの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
+// ・JSON文字列をJavaScriptの値へ戻す。
 export async function importConfluenceSceneImages(input: {
   database: D1Database; workspaceId: string; sceneId: string; accountKey: string;
   connection: { workspaceId: string; cloudId: string; cloudUrl: string; token: string };
@@ -40,14 +49,17 @@ export async function importConfluenceSceneImages(input: {
     }
   };
   let captured = await database.prepare(contextSql).bind(workspaceId, sceneId).first<{ snapshot: string }>();
+  // 「!captured」の場合は、処理を続けずにエラーを出す。
   if (!captured) throw new ConfluenceImageImportError("SOURCE_NOT_FOUND", "先にこの場面へConfluenceのリンクを設定して本文を同期してください。", 404);
   let context = JSON.parse(captured.snapshot) as Context;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     if (new URL(context.pageUrl).origin !== new URL(connection.cloudUrl).origin) throw new Error();
   } catch { throw new ConfluenceImageImportError("CONFLUENCE_SITE_MISMATCH", "リンク先と接続先のConfluenceサイトが一致しません。", 409); }
   if (!/^\d{1,30}$/.test(context.pageId)) throw new ConfluenceImageImportError("PAGE_INVALID", "ConfluenceのページIDを確認してください。", 400);
   const slots = await buildAvailableImageSlots({ pageId: context.pageId, syncedHtml: context.syncedHtml,
     localMarkdown: context.localMarkdown, sceneMarkdown: context.sceneMarkdown });
+  // 「slots.length > MAX_MANUAL_IMAGES_PER_SCENE」の場合は、処理を続けずにエラーを出す。
   if (slots.length > MAX_MANUAL_IMAGES_PER_SCENE) throw new ConfluenceImageImportError("TOO_MANY_IMAGES", "1場面の画像配置は30箇所までです。", 413);
   const stored = await database.prepare(`SELECT m.slot_key,a.asset_key,a.original_filename,a.byte_size
     FROM scene_confluence_manual_assets m JOIN scene_confluence_assets a ON a.asset_key=m.asset_key
@@ -65,7 +77,9 @@ export async function importConfluenceSceneImages(input: {
     if (slot && key && !savedSlots.has(slot) && automatic.results.some(row => row.asset_key === key)) savedSlots.set(slot, key);
   }
   const alreadySaved = slots.filter(slot => savedSlots.has(slot.slotKey)).length;
+  // 条件を満たす要素だけを残す。得られた値をmissingに入れる。
   const missing = slots.filter(slot => !savedSlots.has(slot.slotKey));
+  // 「!missing.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!missing.length) return { saved: 0, alreadySaved, failed: 0, unmatched: 0 };
   const missingNames = new Set(missing.map(slot => normalizedName(slot.label)));
   const base = `https://api.atlassian.com/ex/confluence/${encodeURIComponent(connection.cloudId)}/wiki/api/v2/pages/${context.pageId}`;
@@ -100,6 +114,7 @@ export async function importConfluenceSceneImages(input: {
     catch{if(!required)return null;throw new ConfluenceImageImportError("CONFLUENCE_PAGE_RESPONSE","Confluenceからページ情報を読み取れませんでした。",502);}
   };
   const [view, storage, exported, adf] = await Promise.all([getPage("view", true),getPage("storage"),getPage("export_view"),getPage("atlas_doc_format")]);
+  // 各要素を変換して新しい配列を作る。得られた値をrepresentationsに入れる。
   const representations = [
     extractConfluenceStorageImageReferences(String(storage?.body?.storage?.value ?? "")),
     extractConfluenceHtmlImageReferences(String(view?.body?.view?.value ?? ""), connection.cloudUrl),
@@ -110,6 +125,7 @@ export async function importConfluenceSceneImages(input: {
   // Do not choose a different attachment merely because its filename is shared.
   // Compare strong identifiers within each representation before filename deduplication.
   const ambiguousNames = new Set<string>();
+  // representationsの要素を1つずつ取り出して処理する。
   for (const representation of representations) {
     const identities = new Map<string,Set<string>>();
     for (const reference of representation) {
@@ -121,6 +137,7 @@ export async function importConfluenceSceneImages(input: {
     }
     for (const [name,ids] of identities) if (ids.size>1) ambiguousNames.add(name);
   }
+  // representationsの要素を1つずつ取り出して処理する。
   for (const representation of representations) {
     for (let index=representation.length-1;index>=0;index--) if (ambiguousNames.has(normalizedName(representation[index].filename||representation[index].normalizedFilename))) representation.splice(index,1);
   }

@@ -1,8 +1,11 @@
+// 作成画面から保存・権限確認までの流れを確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("dashboard exposes both workspace creation entry points", async () => {

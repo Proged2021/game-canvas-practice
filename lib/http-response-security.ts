@@ -1,8 +1,12 @@
+// HTTP応答に付ける共通ヘッダーを整えるファイルです。
+
+// 文字列の前後にある空白を取り除く。
 export function applicationResponseHeaders(pathname: string, initial: HeadersInit): Headers {
   const headers = new Headers(initial);
   // Routing decodes URL segments. Apply the privacy policy to encoded aliases
   // as well; this normalization never changes the URL used to dispatch a route.
   let policyPath: string;
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try { policyPath = decodeURIComponent(pathname); }
   catch { policyPath = "/api/invalid-path"; }
   headers.set("x-content-type-options", "nosniff");

@@ -1,8 +1,11 @@
+// Confluence本文の読み込み・同期・接続解除などの操作を作るファイルです。
+
 import { createSceneHistory } from "@/lib/scene-history";
 import type { SceneConfluenceSource, ManualImageSlot } from './types';
 import { confluenceHtmlToMarkdown } from '@/lib/confluence-html-to-markdown';
 import type { WorkspaceState } from './use-workspace-state';
 
+// ConfluenceSyncContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type ConfluenceSyncContext = Pick<
   WorkspaceState,
   | "imageImportInFlight"
@@ -37,6 +40,7 @@ export type ConfluenceSyncContext = Pick<
   slug: string;
 };
 
+// createConfluenceSyncはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createConfluenceSync(context: ConfluenceSyncContext) {
   const {
     imageImportInFlight,

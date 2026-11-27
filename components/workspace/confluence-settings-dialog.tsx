@@ -1,3 +1,5 @@
+// Confluenceの接続・同期・画像取得に関する設定画面を表示するファイルです。
+
 "use client";
 
 import { AlertCircle, Check, ClipboardPaste, Image as ImageIcon, Link2, Loader2, RefreshCw, Upload } from "lucide-react";
@@ -13,6 +15,7 @@ import type { WorkspaceViewModel } from './view-model';
 import { ConfluenceImageImportPanel } from './confluence-image-import-panel';
 import { ManualImagePanel } from './manual-image-panel';
 
+// 表示する画面の構造を組み立てる。
 export function ConfluenceSettingsDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     slug,
@@ -32,6 +35,7 @@ export function ConfluenceSettingsDialog({ workspace }: { workspace: WorkspaceVi
     refreshManualImageSlots,
     unlinkConfluenceSource,
   } = workspace;
+  // 「!active」の場合は、ここで結果を返して後続の処理に進まない。
   if (!active) return null;
   return (
     <Dialog

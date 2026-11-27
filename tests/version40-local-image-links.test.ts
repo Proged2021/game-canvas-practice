@@ -1,3 +1,5 @@
+// 本文の画像リンクを保存済み画像へ補う処理を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,6 +10,7 @@ import {
 } from "../lib/local-image-links.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 const slots = [

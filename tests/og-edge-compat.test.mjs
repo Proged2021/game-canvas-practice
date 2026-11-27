@@ -1,3 +1,5 @@
+// Worker向けの画像生成コードとWASMの互換性を確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
@@ -11,6 +13,7 @@ test('the OG edge export renders a PNG using precompiled WASM in Workers',async(
   const root=path.dirname(fileURLToPath(import.meta.resolve('@vercel/og/package.json')));
   const temporary=await mkdtemp(path.join(os.tmpdir(),'game-canvas-og-edge-'));
   let worker;
+  // 処理の成否にかかわらず、最後にfinallyの処理が動く。
   try{
     const font=await readFile(path.join(root,'dist/Geist-Regular.ttf'));
     const result=await build({
@@ -39,6 +42,7 @@ test('the OG edge export renders a PNG using precompiled WASM in Workers',async(
     const scriptPath=path.join(temporary,'worker.mjs');
     await writeFile(scriptPath,result.outputFiles[0].text);
     const modules=[{type:'ESModule',path:scriptPath,contents:result.outputFiles[0].text}];
+    // ['hb.wasm','yoga.wasm','resvg.wasm']の要素を1つずつ取り出して処理する。
     for(const name of ['hb.wasm','yoga.wasm','resvg.wasm'])modules.push({type:'CompiledWasm',path:path.join(temporary,name),contents:await readFile(path.join(root,'dist',name))});
     worker=new Miniflare(convertV4MiniflareOptions({modules,modulesRoot:temporary,compatibilityDate:'2026-10-23',compatibilityFlags:['nodejs_compat'],host:'127.0.0.1'}));
     const response=await worker.dispatchFetch('https://og.test/');

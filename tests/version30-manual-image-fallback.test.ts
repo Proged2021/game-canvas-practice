@@ -1,3 +1,5 @@
+// 取得できなかった画像の手動割り当てを確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -13,9 +15,11 @@ import {
 import { aggregateResolverDiagnostics, diagnosticNeedsReconnect } from "../lib/confluence-diagnostics.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 const pageId = "19791960";
 
+// pngはwidth・heightを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function png(width = 2, height = 2) {
   const bytes = new Uint8Array(24);
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -25,6 +29,7 @@ function png(width = 2, height = 2) {
   return bytes;
 }
 
+// 各要素を変換して新しい配列を作る。
 function refs(names: string[]) {
   return names.map((filename) => ({ filename, normalizedFilename: normalizeManualFilename(filename) }));
 }
@@ -86,6 +91,7 @@ test("画像検証はmagic・MIME・拡張子・0byte・巨大寸法・SVG/HTML�
     new File(["<html>bad</html>"], "fake.png", { type: "image/png" }),
     new File([png(20_000, 20_000)], "huge.png", { type: "image/png" }),
   ];
+  // invalidの要素を1つずつ取り出して処理する。
   for (const file of invalid) await assert.rejects(() => validateManualImage(file));
 });
 

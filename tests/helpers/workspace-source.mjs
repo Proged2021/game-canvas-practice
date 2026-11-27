@@ -1,3 +1,5 @@
+// 分割されたワークスペース実装を、テストから確認しやすい形で読み込むファイルです。
+
 import { readFile } from 'node:fs/promises';
 
 // These are the workspace feature modules, not the shared UI library or API.
@@ -17,12 +19,15 @@ const files = [
 const root = new URL('../../', import.meta.url);
 const sources = new Map(files.map(file => [file, readFile(new URL(`components/workspace/${file}`, root), 'utf8')]));
 
+// readWorkspaceFeatureはfileを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function readWorkspaceFeature(file) {
   const source = sources.get(file);
+  // 「!source」の場合は、処理を続けずにエラーを出す。
   if (!source) throw new Error(`Unknown workspace feature source: ${file}`);
   return source;
 }
 
+// 各要素を変換して新しい配列を作る。
 export async function readWorkspaceSource() {
   return (await Promise.all([
     readFile(new URL('components/workspace-client.tsx', root), 'utf8'),

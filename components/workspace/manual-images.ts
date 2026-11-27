@@ -1,8 +1,11 @@
+// 画像ファイルの選択・割り当て・分割送信を管理する操作を作るファイルです。
+
 import { ClipboardEvent as ReactClipboardEvent } from "react";
 import { rewriteLocalMarkdownImageSources } from "@/lib/local-image-links";
 import type { SceneConfluenceSource, ManualImageSlot, ManualImageUploadResult } from './types';
 import type { WorkspaceState } from './use-workspace-state';
 
+// ManualImagesContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type ManualImagesContext = Pick<
   WorkspaceState,
   | "selectedSceneIdRef"
@@ -26,6 +29,7 @@ export type ManualImagesContext = Pick<
   slug: string;
 };
 
+// createManualImagesはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createManualImages(context: ManualImagesContext) {
   const {
     selectedSceneIdRef,

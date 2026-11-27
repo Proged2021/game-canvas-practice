@@ -1,17 +1,31 @@
+// 拡張機能の一覧取得・登録・設定変更・起動操作の状態を管理するファイルです。
+
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { displayName, emptyDraft, groupName, matches, tabs } from "./display";
 import type { Action, Catalog, Draft, Extension, Tab, WorkspaceExtensionsProps } from "./types";
 
+// useWorkspaceExtensionsの中で行うこと。
+// ・依存する値が変わるまで同じ関数を使えるようにする。
+// ・表示の反映後に動く処理を登録する。
+// ・条件を満たす要素だけを残す。
 export function useWorkspaceExtensions({ slug, initiallyOpen = false, presentation = "dialog" }: WorkspaceExtensionsProps) {
+  // openが現在の状態、setOpenがその更新をReactへ知らせる関数。
   const [open, setOpen] = useState(initiallyOpen);
+  // itemsが現在の状態、setItemsがその更新をReactへ知らせる関数。
   const [items, setItems] = useState<Extension[]>([]);
+  // workspaceNameが現在の状態、setWorkspaceNameがその更新をReactへ知らせる関数。
   const [workspaceName, setWorkspaceName] = useState("");
+  // manageが現在の状態、setManageがその更新をReactへ知らせる関数。
   const [manage, setManage] = useState(false);
+  // errorが現在の状態、setErrorがその更新をReactへ知らせる関数。
   const [error, setError] = useState("");
+  // loadingが現在の状態、setLoadingがその更新をReactへ知らせる関数。
   const [loading, setLoading] = useState(true);
+  // savingが現在の状態、setSavingがその更新をReactへ知らせる関数。
   const [saving, setSaving] = useState(false);
+  // noticeが現在の状態、setNoticeがその更新をReactへ知らせる関数。
   const [notice, setNotice] = useState("");
   const [tab, setTab] = useState<Tab>("installed");
   const [query, setQuery] = useState("");
@@ -243,4 +257,5 @@ export function useWorkspaceExtensions({ slug, initiallyOpen = false, presentati
   };
 }
 
+// ExtensionManagerは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type ExtensionManager = ReturnType<typeof useWorkspaceExtensions>;

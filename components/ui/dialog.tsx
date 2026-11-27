@@ -1,3 +1,5 @@
+// 画面の上に重ねて開くダイアログに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -7,30 +9,35 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
+// 表示する画面の構造を組み立てる。
 function Dialog({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogTrigger({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
   return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogClose({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Close>) {
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogOverlay({
   className,
   ...props
@@ -47,6 +54,7 @@ function DialogOverlay({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogContent({
   className,
   children,
@@ -81,6 +89,7 @@ function DialogContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -91,6 +100,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogFooter({
   className,
   showCloseButton = false,
@@ -118,6 +128,7 @@ function DialogFooter({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogTitle({
   className,
   ...props
@@ -131,6 +142,7 @@ function DialogTitle({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DialogDescription({
   className,
   ...props

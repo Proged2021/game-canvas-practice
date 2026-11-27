@@ -1,3 +1,5 @@
+// Confluence由来の本文に対する手元の編集を保存し、必要に応じてリセットするファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { MAX_LOCAL_CONFLUENCE_HTML_BYTES } from "@/lib/confluence-local-edit";
 import { buildAvailableImageSlots } from "@/lib/confluence-manual-images";
@@ -6,11 +8,15 @@ import { validateSameOriginJson } from "@/lib/request-security";
 import { PLOTLINE_RUNTIME_VERSION } from "@/lib/runtime-version";
 import { restoreRemovedManualImageSources } from "@/lib/confluence-stored-image-slots";
 
+// 呼び出し元へ返すJSON応答を作る。
 const noStore = (body: unknown, init?: ResponseInit) => Response.json(body, {
   ...init,
   headers: { ...init?.headers, "cache-control": "no-store" },
 });
 
+// contextの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function context(workspaceId: string, sceneId: string) {
   return db().prepare(`SELECT src.page_id,src.synced_html,src.manual_generation,src.asset_generation,scene.markdown AS scene_markdown,
       local.html AS local_html,local.markdown AS local_markdown,local.revision AS local_revision
@@ -23,21 +29,29 @@ async function context(workspaceId: string, sceneId: string) {
     .first<{ page_id: string; synced_html: string; manual_generation: string | null; asset_generation: string | null; scene_markdown: string; local_html: string | null; local_markdown: string | null; local_revision: number | null }>();
 }
 
+// PATCHの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ slug: string; sceneId: string }> },
 ) {
   const { slug, sceneId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!validateSameOriginJson(request, "confluence-local-edit"))
     return noStore({ error: "安全確認に失敗しました。画面を再読み込みしてください。" }, { status: 403 });
   const source = await context(auth.membership.workspace_id, sceneId);
+  // 「!source」の場合は、ここで結果を返して後続の処理に進まない。
   if (!source) return noStore({ error: "編集するConfluence本文が見つかりません。" }, { status: 404 });
   const body = await request.json().catch(() => ({})) as { markdown?: unknown; baseRevision?: unknown };
   if (typeof body.markdown !== "string" || !Number.isInteger(body.baseRevision) || Number(body.baseRevision) < 0)
     return noStore({ error: "編集内容を読み取れませんでした。" }, { status: 400 });
   const expectedRevision = source.local_revision ?? 0;
+  // 「body.baseRevision !== expectedRevision」の場合は、ここで結果を返して後続の処理に進まない。
   if (body.baseRevision !== expectedRevision)
     return noStore({ error: "別の編集が保存されています。競合を確認し、使う本文を選んでください。", code: "LOCAL_EDIT_CONFLICT", currentRevision: expectedRevision }, { status: 409 });
   const markdown = body.markdown.replace(/\r\n?/g, "\n");
@@ -45,6 +59,7 @@ export async function PATCH(
     return noStore({ error: "編集内容が大きすぎます。画像は既存の画像追加機能を使用してください。" }, { status: 413 });
   const revision = expectedRevision + 1;
   const database = db();
+  // SQLの指定位置へ値を渡す。得られた値をupsertに入れる。
   const upsert = database.prepare(`INSERT INTO scene_confluence_local_edits
     (scene_id,workspace_id,page_id,html,markdown,revision,updated_by_account_key,updated_at)
     VALUES (?1,?2,?3,'',?4,?5,?6,CURRENT_TIMESTAMP)
@@ -68,6 +83,7 @@ export async function PATCH(
       .bind(auth.membership.workspace_id, sceneId, source.page_id, source.manual_generation)
       .all<{ slot_key: string; asset_key: string }>()
     : { results: [] as Array<{ slot_key: string; asset_key: string }> };
+  // 条件を満たす要素だけを残す。得られた値をretainedに入れる。
   const retained = current.results.filter((item) => activeKeys.has(item.slot_key));
   // A failed guard aborts the entire D1 batch, including image changes. Checking
   // only before this transaction lets two requests both accept the same revision.
@@ -107,6 +123,7 @@ export async function PATCH(
         .bind(auth.membership.workspace_id, sceneId),
     );
   }
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     await database.batch(statements);
   } catch (error) {
@@ -130,16 +147,23 @@ export async function PATCH(
   });
 }
 
+// DELETEの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・複数のデータベース操作をまとめて実行する。
+// ・SQLの指定位置へ値を渡す。
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ slug: string; sceneId: string }> },
 ) {
   const { slug, sceneId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!validateSameOriginJson(request, "confluence-local-edit"))
     return noStore({ error: "安全確認に失敗しました。画面を再読み込みしてください。" }, { status: 403 });
   const source = await context(auth.membership.workspace_id, sceneId);
+  // 「!source」の場合は、ここで結果を返して後続の処理に進まない。
   if (!source) return noStore({ error: "Confluence本文が見つかりません。" }, { status: 404 });
   const database = db();
   await database.batch([

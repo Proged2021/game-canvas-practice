@@ -1,3 +1,5 @@
+// 画面の端から開く引き出しに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,30 +7,35 @@ import { Drawer as DrawerPrimitive } from "vaul"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Drawer({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerTrigger({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
   return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerPortal({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Portal>) {
   return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerClose({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Close>) {
   return <DrawerPrimitive.Close data-slot="drawer-close" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerOverlay({
   className,
   ...props
@@ -45,6 +52,7 @@ function DrawerOverlay({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerContent({
   className,
   children,
@@ -72,6 +80,7 @@ function DrawerContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -85,6 +94,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -95,6 +105,7 @@ function DrawerFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerTitle({
   className,
   ...props
@@ -108,6 +119,7 @@ function DrawerTitle({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DrawerDescription({
   className,
   ...props

@@ -1,3 +1,5 @@
+// Confluence接続を始めるリンクと、接続先情報の入力を表示するファイルです。
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SITE_ORIGIN } from "@/lib/site-urls";
 
+// 表示する画面の構造を組み立てる。
 export function ConfluenceConnectLink({ slug, sceneId, configured }: { slug: string; sceneId?: string; configured?: boolean }) {
+  // copyStateが現在の状態、setCopyStateがその更新をReactへ知らせる関数。
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const authStartUrl = `${SITE_ORIGIN}/api/workspaces/${encodeURIComponent(slug)}/confluence/start${sceneId ? `?sceneId=${encodeURIComponent(sceneId)}` : ""}`;
   async function copyAuthLink() {
@@ -18,6 +22,7 @@ export function ConfluenceConnectLink({ slug, sceneId, configured }: { slug: str
       setCopyState("error");
     }
   }
+  // 「configured === false」の場合は、ここで結果を返して後続の処理に進まない。
   if (configured === false) {
     return <Button disabled><Link2 size={16} />Confluence連携は未設定</Button>;
   }

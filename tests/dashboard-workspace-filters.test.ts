@@ -1,3 +1,5 @@
+// 一覧の検索・並べ替え・空状態や失敗時の表示を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

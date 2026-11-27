@@ -1,3 +1,5 @@
+// Confluence画像の取得対象と、進捗・完了結果を表示するファイルです。
+
 "use client";
 
 import { Image as ImageIcon, Loader2, RefreshCw } from "lucide-react";
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function ConfluenceImageImportPanel({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     slug,
@@ -24,6 +27,7 @@ export function ConfluenceImageImportPanel({ workspace }: { workspace: Workspace
     importConfluenceImages,
     stopConfluenceImageImport,
   } = workspace;
+  // 「!active」の場合は、ここで結果を返して後続の処理に進まない。
   if (!active) return null;
   return (
     <section className="confluence-image-import" aria-labelledby="confluence-image-import-title" aria-busy={imageImport.active || imageImportOptionsLoading}>

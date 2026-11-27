@@ -1,9 +1,12 @@
+// ファイル選択とクリップボードからの画像追加を確認するテストを定義するファイルです。
+
 import { readWorkspaceFeature, readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("画像を追加メニューからファイル選択とクリップボード貼り付けを選べる", async () => {

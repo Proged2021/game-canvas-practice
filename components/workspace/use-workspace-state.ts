@@ -1,3 +1,5 @@
+// 編集画面で共有する表示状態や、一時的に覚えておく値を用意するファイルです。
+
 "use client";
 
 import { SceneDraftSaver } from "@/lib/scene-draft-saver";
@@ -5,16 +7,24 @@ import { useMemo, useRef, useState } from "react";
 import { createSceneHistory, SceneHistory } from "@/lib/scene-history";
 import type { Scene, SceneConfluenceSource, ManualImageSlot, ConfluenceImageImportOptions, ConfluenceImageImportProgress, ConfluenceStatus, WorkspaceData, WorkspaceClientProps } from './types';
 
+// useWorkspaceStateの中で行うこと。
+// ・条件に合う最初の要素を探す。
+// ・各要素を変換して新しい配列を作る。
+// ・依存する値が変わるまで計算結果を使い回す。
 export function useWorkspaceState({ initialData, initialSceneId }: WorkspaceClientProps) {
+  // dataが現在の状態、setDataがその更新をReactへ知らせる関数。
   const [data, setData] = useState<WorkspaceData | null>(initialData),
     [selectedId, setSelectedId] = useState(initialSceneId ?? initialData.scenes[0]?.id ?? ""),
     [editMode, setEditMode] = useState(true);
+  // 再描画せずに覚えておく値や参照を用意する。得られた値をeditModeRequestに入れる。
   const editModeRequest = useRef(0);
+  // saveStateが現在の状態、setSaveStateがその更新をReactへ知らせる関数。
   const [saveState, setSaveState] = useState<
     "saved" | "saving" | "dirty" | "conflict" | "error"
   >("saved"),
     [online, setOnline] = useState(true),
     [error, setError] = useState("");
+  // inviteRoleが現在の状態、setInviteRoleがその更新をReactへ知らせる関数。
   const [inviteRole, setInviteRole] = useState("editor"),
     [inviteSaving, setInviteSaving] = useState(false),
     [inviteError, setInviteError] = useState(""),
@@ -24,9 +34,13 @@ export function useWorkspaceState({ initialData, initialSceneId }: WorkspaceClie
       initialData.scenes.find((scene) => scene.id === initialSceneId)?.confluence_page_url ?? initialData.scenes[0]?.confluence_page_url ?? "",
     ),
     [syncing, setSyncing] = useState(false);
+  // inviteActionIdが現在の状態、setInviteActionIdがその更新をReactへ知らせる関数。
   const [inviteActionId, setInviteActionId] = useState("");
+  // sceneSourceが現在の状態、setSceneSourceがその更新をReactへ知らせる関数。
   const [sceneSource, setSceneSource] = useState<SceneConfluenceSource | null>(null);
+  // sourceLoadingが現在の状態、setSourceLoadingがその更新をReactへ知らせる関数。
   const [sourceLoading, setSourceLoading] = useState(Boolean(initialData.scenes[0]));
+  // localStoryEditingが現在の状態、setLocalStoryEditingがその更新をReactへ知らせる関数。
   const [localStoryEditing, setLocalStoryEditing] = useState(false);
   const [localStoryDraft, setLocalStoryDraft] = useState("");
   const [localStoryDirty, setLocalStoryDirty] = useState(false);
@@ -274,4 +288,5 @@ export function useWorkspaceState({ initialData, initialSceneId }: WorkspaceClie
     selectedSceneIdRef,
   };
 }
+// WorkspaceStateは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type WorkspaceState = ReturnType<typeof useWorkspaceState>;

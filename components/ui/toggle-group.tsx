@@ -1,3 +1,5 @@
+// 切り替えボタンのまとまりに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -17,6 +19,7 @@ const ToggleGroupContext = React.createContext<
   spacing: 0,
 })
 
+// 表示する画面の構造を組み立てる。
 function ToggleGroup({
   className,
   variant,
@@ -48,6 +51,7 @@ function ToggleGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ToggleGroupItem({
   className,
   children,

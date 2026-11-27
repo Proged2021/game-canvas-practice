@@ -1,8 +1,11 @@
+// 手元で編集するストーリー本文の下書き・保存・競合解決を管理するファイルです。
+
 import { createSceneHistory, recordSceneEdit } from "@/lib/scene-history";
 import type { SceneConfluenceSource, ManualImageSlot } from './types';
 import { confluenceHtmlToMarkdown } from '@/lib/confluence-html-to-markdown';
 import type { WorkspaceState } from './use-workspace-state';
 
+// LocalStoryDraftsContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type LocalStoryDraftsContext = Pick<
   WorkspaceState,
   | "sceneSource"
@@ -45,6 +48,7 @@ export type LocalStoryDraftsContext = Pick<
   load: () => Promise<void>;
 };
 
+// createLocalStoryDraftsはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createLocalStoryDrafts(context: LocalStoryDraftsContext) {
   const {
     sceneSource,

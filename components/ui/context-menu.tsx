@@ -1,3 +1,5 @@
+// 右クリックなどで開くメニューに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,12 +8,14 @@ import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function ContextMenu({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
   return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuTrigger({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {
@@ -20,6 +24,7 @@ function ContextMenuTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuGroup({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Group>) {
@@ -28,6 +33,7 @@ function ContextMenuGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuPortal({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
@@ -36,12 +42,14 @@ function ContextMenuPortal({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuSub({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Sub>) {
   return <ContextMenuPrimitive.Sub data-slot="context-menu-sub" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.RadioGroup>) {
@@ -53,6 +61,7 @@ function ContextMenuRadioGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuSubTrigger({
   className,
   inset,
@@ -77,6 +86,7 @@ function ContextMenuSubTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuSubContent({
   className,
   ...props
@@ -93,6 +103,7 @@ function ContextMenuSubContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuContent({
   className,
   ...props
@@ -111,6 +122,7 @@ function ContextMenuContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuItem({
   className,
   inset,
@@ -134,6 +146,7 @@ function ContextMenuItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuCheckboxItem({
   className,
   children,
@@ -160,6 +173,7 @@ function ContextMenuCheckboxItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuRadioItem({
   className,
   children,
@@ -184,6 +198,7 @@ function ContextMenuRadioItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuLabel({
   className,
   inset,
@@ -204,6 +219,7 @@ function ContextMenuLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuSeparator({
   className,
   ...props
@@ -217,6 +233,7 @@ function ContextMenuSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ContextMenuShortcut({
   className,
   ...props

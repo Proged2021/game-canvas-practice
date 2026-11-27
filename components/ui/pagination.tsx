@@ -1,3 +1,5 @@
+// 複数ページを切り替える案内に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import {
   ChevronLeftIcon,
@@ -8,6 +10,7 @@ import {
 import { cn } from "@/lib/utils"
 import { buttonVariants, type Button } from "@/components/ui/button"
 
+// 表示する画面の構造を組み立てる。
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
@@ -20,6 +23,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PaginationContent({
   className,
   ...props
@@ -33,15 +37,18 @@ function PaginationContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PaginationItem({ ...props }: React.ComponentProps<"li">) {
   return <li data-slot="pagination-item" {...props} />
 }
 
+// PaginationLinkPropsは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type PaginationLinkProps = {
   isActive?: boolean
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
 
+// 表示する画面の構造を組み立てる。
 function PaginationLink({
   className,
   isActive,
@@ -65,6 +72,7 @@ function PaginationLink({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PaginationPrevious({
   className,
   ...props
@@ -82,6 +90,7 @@ function PaginationPrevious({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PaginationNext({
   className,
   ...props
@@ -99,6 +108,7 @@ function PaginationNext({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PaginationEllipsis({
   className,
   ...props

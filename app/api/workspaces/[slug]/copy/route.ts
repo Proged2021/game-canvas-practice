@@ -1,17 +1,28 @@
+// 所有するワークスペースを、新しい名前や識別名で複製するファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { validateWorkspaceCreation } from "@/lib/creation-validation";
 import { validateSameOriginJson } from "@/lib/request-security";
 import { copyWorkspaceContents } from "@/lib/workspace-copy";
 
+// POSTの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・JSON文字列をJavaScriptの値へ戻す。
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
+  // 「!validateSameOriginJson(request, "copy-workspace")」の場合は、ここで結果を返して後続の処理に進まない。
   if (!validateSameOriginJson(request, "copy-workspace"))
     return Response.json({ error: "この操作は同じサイトから実行してください" }, { status: 403 });
   let body: {name?: string; requestId?: string};
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
+    // 「Number(request.headers.get("content-length")) > 2048」の場合は、処理を続けずにエラーを出す。
     if (Number(request.headers.get("content-length")) > 2048) throw new Error("BODY_TOO_LARGE");
     const text = await request.text();
     if (new TextEncoder().encode(text).byteLength > 2048) throw new Error("BODY_TOO_LARGE");

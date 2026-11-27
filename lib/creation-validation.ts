@@ -1,3 +1,6 @@
+// ワークスペースや場面を作るときの入力を整え、受け付けられるか調べるファイルです。
+
+// 文字列の前後にある空白を取り除く。
 export const normalizeSlug = (value: string) =>
   value
     .trim()
@@ -10,12 +13,15 @@ export const normalizeSlug = (value: string) =>
 export const createAutomaticSlug = () =>
   `workspace-${crypto.randomUUID().slice(0, 12)}`;
 
+// 文字列の前後にある空白を取り除く。
 export function validateWorkspaceCreation(body: {
   name?: string;
   slug?: string;
 }) {
   const name = body.name?.trim() ?? "";
+  // 「!name」の場合は、ここで結果を返して後続の処理に進まない。
   if (!name) return { error: "ワークスペース名を入力してください" } as const;
+  // 「name.length > 80」の場合は、ここで結果を返して後続の処理に進まない。
   if (name.length > 80)
     return {
       error: "ワークスペース名は80文字以内で入力してください",
@@ -36,12 +42,15 @@ export function validateWorkspaceCreation(body: {
   return { value: { name, slug } } as const;
 }
 
+// 文字列の前後にある空白を取り除く。
 export function validateSceneCreation(body: {
   title?: string;
   confluencePageUrl?: string;
 }) {
   const title = body.title?.trim() ?? "";
+  // 「!title」の場合は、ここで結果を返して後続の処理に進まない。
   if (!title) return { error: "場面タイトルを入力してください" } as const;
+  // 「title.length > 120」の場合は、ここで結果を返して後続の処理に進まない。
   if (title.length > 120)
     return { error: "場面タイトルは120文字以内で入力してください" } as const;
 

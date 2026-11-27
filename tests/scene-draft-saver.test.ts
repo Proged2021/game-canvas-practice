@@ -1,7 +1,10 @@
+// 入力中の下書き保存、再試行、競合、古い応答の扱いを確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SceneDraftSaver, SceneSaveConflict, applyScenePositions, reconcileFetchedScenes, pendingSceneIds } from "../lib/scene-draft-saver.ts";
 
+// Sceneで扱う項目を定義する。主な項目はid・title・markdown・revision。
 type Scene = { id: string; title: string; markdown: string; revision: number; position: number };
 const original: Scene = { id: "one", title: "場面", markdown: "初稿", revision: 1, position: 0 };
 function deferred<T>() {
@@ -10,6 +13,7 @@ function deferred<T>() {
   const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
   return { promise, resolve, reject };
 }
+// fixtureはpersistを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function fixture(persist: (scene: Scene) => Promise<Scene>) {
   const scenes = new Map([[original.id, { ...original }]]);
   const states: string[] = [];

@@ -1,4 +1,6 @@
+/* サイト全体と各画面の色・余白・配置などの見た目を定義するファイルです。 */
 @import "tailwindcss";
+
 @import "tw-animate-css";
 @import "../vendor/shadcn-tailwind-4.13.0.css";
 
@@ -236,3 +238,18 @@ button, input, textarea { font: inherit; }
 @media (max-width: 520px) { .scene-conflict-comparison { grid-template-columns: 1fr; }.scene-conflict-comparison textarea { min-height: 130px; }.scene-conflict-actions > button { width: 100%; white-space: normal; height: auto; min-height: 36px; }.save-status { display: flex; }.workspace-actions { gap: 6px; } }
 @media (max-width: 520px) { .workspace-actions > .workspace-guide-trigger,.workspace-actions > .workspace-extensions-trigger { font-size: 11px; } }
 .syntax-bar > span { flex-shrink: 0; white-space: nowrap; }
+
+/* メールでの登録・ログインと再設定の入力画面。 */
+.email-auth-card { max-width: 32rem; gap: 1rem; }
+.email-auth-card form, .email-auth-card fieldset { width: 100%; }
+.email-auth-card fieldset { display: flex; flex-direction: column; gap: 1rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.email-auth-card label { display: flex; flex-direction: column; gap: .5rem; font-size: 1rem; text-align: left; }
+.email-auth-card input { width: 100%; font-size: 1rem; }
+.email-auth-navigation { display: flex; flex-direction: column; align-items: center; gap: .75rem; }
+.email-auth-navigation button { font: inherit; color: #2563eb; text-decoration: underline; cursor: pointer; }
+.email-auth-navigation button:disabled { cursor: wait; }
+.email-auth-notice { padding: 1rem; border: 1px solid #93c5fd; border-radius: .75rem; background: #eff6ff; color: #1e3a8a; }
+.email-auth-error { padding: 1rem; border: 1px solid #fca5a5; border-radius: .75rem; background: #fef2f2; color: #991b1b; }
+.email-login-caption { font-size: .875rem; }
+.email-signout-button { cursor: pointer; padding: .5rem; border-radius: .5rem; }
+.email-signout-button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }

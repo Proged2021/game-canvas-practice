@@ -1,7 +1,10 @@
+// 内容が空のときの案内に使う共通部品を用意するファイルです。
+
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Empty({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -15,6 +18,7 @@ function Empty({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -43,6 +47,7 @@ const emptyMediaVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function EmptyMedia({
   className,
   variant = "default",
@@ -58,6 +63,7 @@ function EmptyMedia({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -68,6 +74,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <div
@@ -81,6 +88,7 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

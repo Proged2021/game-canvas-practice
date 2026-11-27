@@ -1,3 +1,5 @@
+// タブで内容を切り替える表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,6 +8,7 @@ import { Tabs as TabsPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Tabs({
   className,
   orientation = "horizontal",
@@ -40,6 +43,7 @@ const tabsListVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function TabsList({
   className,
   variant = "default",
@@ -56,6 +60,7 @@ function TabsList({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function TabsTrigger({
   className,
   ...props
@@ -75,6 +80,7 @@ function TabsTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function TabsContent({
   className,
   ...props

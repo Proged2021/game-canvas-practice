@@ -1,9 +1,12 @@
+// ログイン確認、アカウント識別、既存所有者の移行を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { chatGPTSignInPath, parseChatGPTUserHeaders } from "../lib/chatgpt-identity.ts";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("SIWC requires an authenticated identity and uses safe return paths", () => {

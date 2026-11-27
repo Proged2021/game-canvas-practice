@@ -1,3 +1,5 @@
+// 本文中の画像の追加・削除・管理位置の同期を確認するテストを定義するファイルです。
+
 import { readWorkspaceFeature, readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -11,6 +13,7 @@ import {
 import { buildAvailableImageSlots } from "../lib/confluence-manual-images.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("カーソル位置へ安全なMarkdown画像を追加し本文を保持する", () => {

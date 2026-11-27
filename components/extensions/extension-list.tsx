@@ -1,3 +1,5 @@
+// 拡張機能を検索・分類して一覧表示するファイルです。
+
 import { ArrowRight, Folder, Plus, Puzzle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -5,6 +7,7 @@ import { ExtensionCard } from "./extension-card";
 import { groupName } from "./display";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionList({ manager }: { manager: ExtensionManager }) {
   const {
     tabId, tab, manage, loading, saving, items, installed, filtered, query, setQuery,

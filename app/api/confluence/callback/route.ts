@@ -1,3 +1,5 @@
+// Confluence認証からの戻りを検証し、接続情報を保存するファイルです。
+
 import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { principalForUser } from "@/lib/account-principal";
 import { db, getMembership } from "@/lib/db";
@@ -5,6 +7,7 @@ import { encrypt } from "@/lib/crypto";
 import { CONFLUENCE_CALLBACK_URL, exchangeCode } from "@/lib/confluence";
 import { validateOAuthStateContext, type OAuthStateRecord } from "@/lib/oauth-state";
 
+// workspaceRedirectはslug・result・sceneIdを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function workspaceRedirect(slug: string, result: string, sceneId?: string | null) {
   const target = new URL(`/w/${encodeURIComponent(slug)}`, new URL(CONFLUENCE_CALLBACK_URL).origin);
   target.searchParams.set("confluence", result);
@@ -12,21 +15,30 @@ function workspaceRedirect(slug: string, result: string, sceneId?: string | null
   return Response.redirect(target.toString(), 302);
 }
 
+// safeRootRedirectはresultを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function safeRootRedirect(result: string) {
   return Response.redirect(`${new URL(CONFLUENCE_CALLBACK_URL).origin}/?confluence=${result}`, 302);
 }
 
+// GETの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
+// ・ログイン済みの利用者を調べる。
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const state = url.searchParams.get("state");
+  // 「!state」の場合は、ここで結果を返して後続の処理に進まない。
   if (!state) return safeRootRedirect("state-invalid");
 
   // DELETE ... RETURNING makes every recognized state single-use, including failed and cancelled callbacks.
   const record = await db().prepare("DELETE FROM oauth_states WHERE state=?1 RETURNING workspace_id, user_email, scene_id, expires_at").bind(state).first<OAuthStateRecord>();
+  // 「!record」の場合は、ここで結果を返して後続の処理に進まない。
   if (!record) return safeRootRedirect("state-invalid");
   const workspace = await db().prepare("SELECT slug FROM workspaces WHERE id=?1").bind(record.workspace_id).first<{ slug: string }>();
+  // 「!workspace」の場合は、ここで結果を返して後続の処理に進まない。
   if (!workspace) return safeRootRedirect("state-invalid");
 
+  // ログイン済みの利用者を調べる。得られた値をidentityに入れる。
   const identity = await getChatGPTUser();
   const user = identity ? await principalForUser(identity) : null;
   const membership = user
@@ -35,11 +47,15 @@ export async function GET(request: Request) {
   const validation = validateOAuthStateContext(record, workspace, user?.accountKey ?? null, membership?.role ?? null);
   // Do not disclose a workspace path when the callback has no matching authenticated owner.
   if (!user || !membership || membership.role !== "owner") return safeRootRedirect("auth-required");
+  // 「validation !== "ok"」の場合は、ここで結果を返して後続の処理に進まない。
   if (validation !== "ok") return workspaceRedirect(workspace.slug, validation, record.scene_id);
+  // 「url.searchParams.get("error")」の場合は、ここで結果を返して後続の処理に進まない。
   if (url.searchParams.get("error")) return workspaceRedirect(workspace.slug, "cancelled", record.scene_id);
   const code = url.searchParams.get("code");
+  // 「!code」の場合は、ここで結果を返して後続の処理に進まない。
   if (!code) return workspaceRedirect(workspace.slug, "failed", record.scene_id);
 
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const token = await exchangeCode(code);
     const resourcesResponse = await fetch("https://api.atlassian.com/oauth/token/accessible-resources", {

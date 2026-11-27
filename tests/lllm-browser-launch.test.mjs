@@ -1,3 +1,5 @@
+// 起動用の一時許可と、利用者・ワークスペースへの結び付けを確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -33,8 +35,10 @@ const bundle=await build({stdin:{contents:`
     }));
   }}]});
 const routes=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+// 準備したデータベース操作を実行する。
 function fixture(t){
   const sqlite=new DatabaseSync(':memory:');t.after(()=>sqlite.close());sqlite.exec('PRAGMA foreign_keys=ON');
+  // migrationsの要素を1つずつ取り出して処理する。
   for(const migration of migrations)sqlite.exec(migration);
   const run=(sql,...values)=>sqlite.prepare(sql).run(...values);
   for(const [id,slug]of[[SOURCE,'minamomura'],[DEMO,'demo'],[FOREIGN,'foreign']]){
@@ -42,8 +46,11 @@ function fixture(t){
     run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'alice','owner')",id);
     run("INSERT INTO workspace_extensions VALUES (?,'lllm',1)",id);
   }
+  // [SOURCE,DEMO]の要素を1つずつ取り出して処理する。
   for(const id of[SOURCE,DEMO])run("INSERT INTO workspace_extension_providers(workspace_id,extension_id,source_workspace_id) VALUES (?,'lllm',?)",id,SOURCE);
+  // [SOURCE,DEMO]の要素を1つずつ取り出して処理する。
   for(const workspace of[SOURCE,DEMO])run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'bob','viewer')",workspace);
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'demo-only','viewer')",DEMO);
   run("INSERT INTO lllm_bridge_state VALUES ('server',?)",Date.now());
   let hook;
@@ -58,21 +65,27 @@ function fixture(t){
   return{sqlite,run,before(match,callback){hook={match,callback};}};
 }
 const context=(slug='minamomura')=>({params:Promise.resolve({slug})});
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 function jsonRequest(path,body={},csrf='lllm-launch',headers={}){return new Request(ORIGIN+path,{method:'POST',headers:{origin:ORIGIN,'content-type':'application/json','sec-fetch-site':'same-origin','x-plotline-csrf':csrf,...headers},body:JSON.stringify(body)});}
 const launch=(slug='minamomura',headers={})=>routes.launch.POST(jsonRequest(`/api/workspaces/${slug}/extensions/lllm/launch`,{},'lllm-launch',headers),context(slug));
 const page=(url='/apps/lllm/minamomura',slug='minamomura',headers={})=>routes.page.GET(new Request(ORIGIN+url,{headers}),context(slug));
+// grantはslugを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function grant(slug='minamomura'){
   const response=await launch(slug);assert.equal(response.status,201,await response.clone().text());return response.json();
 }
+// sessionはslugを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function session(slug='minamomura'){
   const issued=await grant(slug), response=await page(issued.url,slug);assert.equal(response.status,200);
   const html=await response.text(),token=html.match(/data-session="([a-f0-9]{64})"/)?.[1];assert.ok(token);return token;
 }
+// getはtoken・slug・queryを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function get(token,slug='minamomura',query=''){
   return routes.relay.GET(new Request(`${ORIGIN}/api/workspaces/${slug}/extensions/lllm${query}`,{headers:token?{'x-lllm-session':token}:{}}),context(slug));
 }
 const post=(token,body,slug='minamomura')=>routes.relay.POST(jsonRequest(`/api/workspaces/${slug}/extensions/lllm`,body,'lllm-relay',token?{'x-lllm-session':token}:{}),context(slug));
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 const connector=body=>routes.connector.POST(new Request(ORIGIN+'/api/lllm-connector',{method:'POST',headers:{authorization:'Bearer '+state.env.LLLM_CONNECTOR_TOKEN,'content-type':'application/json'},body:JSON.stringify(body)}));
+// readyはcapを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function ready(cap){const id=randomUUID();assert.equal((await post(cap,{action:'create',id,parts:1})).status,201);assert.equal((await post(cap,{action:'chunk',id,part:0,ciphertext:'YQ=='})).status,200);assert.equal((await post(cap,{action:'submit',id})).status,200);return id;}
 function privateResponse(response){assert.match(response.headers.get('cache-control')??'',/private.*no-store/);assert.equal(response.headers.get('referrer-policy'),'no-referrer');}
 
@@ -175,6 +188,7 @@ test('an expired or deleted session cannot read results or publish a job even af
 });
 
 test('stopping or removing the workspace integration revokes its grants and sessions only',async t=>{
+  // ['PUT','DELETE']の要素を1つずつ取り出して処理する。
   for(const method of['PUT','DELETE']){
     const f=fixture(t),sourceSession=await session(),demoSession=await session('demo');await grant('demo');
     const response=await routes.extensions[method](new Request(ORIGIN+'/api/workspaces/demo/extensions',{method,headers:{origin:ORIGIN,'content-type':'application/json','x-plotline-csrf':'workspace-extensions'},body:JSON.stringify({id:'lllm',enabled:false})}),context('demo'));
@@ -190,6 +204,7 @@ test('jobs belong to the originating browser session, and legacy unbound jobs ne
   assert.equal((await get(second,'minamomura',`?id=${id}`)).status,404);
   assert.equal((await post(second,{action:'delete',id})).status,404);
   const legacy=randomUUID();f.run("INSERT INTO lllm_bridge_jobs(id,workspace_id,account_key,state,request_parts,created_at,expires_at) VALUES (?,?,'alice','ready',1,?,?)",legacy,SOURCE,Date.now(),Date.now()+60_000);
+  // JSONとして応答を読み書きする。得られた値をpolledに入れる。
   const polled=await(await connector({action:'poll',active:[]})).json();
   assert.deepEqual(polled.jobs.map(job=>job.id),[id]);assert.ok(!polled.jobs.some(job=>job.id===legacy));
 });
@@ -210,6 +225,7 @@ test('session loss between connector listing and claim, or immediately before re
 });
 
 test('closing one tab atomically clears its session and mapped ciphertext while keeping another tab usable',async t=>{
+  // [true,false]の要素を1つずつ取り出して処理する。
   for(const foreignKeys of[true,false]){
     const f=fixture(t),first=await session(),second=await session(),firstJob=await ready(first),secondJob=await ready(second);
     f.sqlite.exec(`PRAGMA foreign_keys=${foreignKeys?'ON':'OFF'}`);
@@ -244,6 +260,7 @@ test('workspace deletion removes its browser authorizations with FK enforcement 
   assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM lllm_browser_authorizations WHERE workspace_id=?').get(SOURCE).n,1);
 });
 
+// fillCiphertextSlotsはf・count・accountを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function fillCiphertextSlots(f, count, account='alice') {
   const rows=[];
   for(let remaining=count;remaining>0;){

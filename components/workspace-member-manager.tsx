@@ -1,3 +1,5 @@
+// 参加者一覧と、権限変更・参加解除の確認操作を表示するファイルです。
+
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -9,21 +11,34 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { ManagedWorkspaceMember } from "@/lib/workspace-members";
 
+// Pendingで扱う項目を定義する。主な項目はmember・role。
 type Pending = { member: ManagedWorkspaceMember; role: "editor" | "viewer" | null };
 const labels = { owner: "オーナー", editor: "編集者", viewer: "閲覧者" };
 
+// WorkspaceMemberManagerの中で行うこと。
+// ・表示の反映後に動く処理を登録する。
+// ・依存する値が変わるまで同じ関数を使えるようにする。
+// ・表示する画面の構造を組み立てる。
 export function WorkspaceMemberManager({ slug, refreshKey, onMembersChange }: {
   slug: string;
   refreshKey?: number | string;
   onMembersChange?: (members: ManagedWorkspaceMember[]) => void;
 }) {
+  // membersが現在の状態、setMembersがその更新をReactへ知らせる関数。
   const [members, setMembers] = useState<ManagedWorkspaceMember[]>([]);
+  // loadingが現在の状態、setLoadingがその更新をReactへ知らせる関数。
   const [loading, setLoading] = useState(true);
+  // savingが現在の状態、setSavingがその更新をReactへ知らせる関数。
   const [saving, setSaving] = useState(false);
+  // canManageが現在の状態、setCanManageがその更新をReactへ知らせる関数。
   const [canManage, setCanManage] = useState(false);
+  // errorが現在の状態、setErrorがその更新をReactへ知らせる関数。
   const [error, setError] = useState("");
+  // noticeが現在の状態、setNoticeがその更新をReactへ知らせる関数。
   const [notice, setNotice] = useState("");
+  // pendingが現在の状態、setPendingがその更新をReactへ知らせる関数。
   const [pending, setPending] = useState<Pending | null>(null);
+  // confirmationErrorが現在の状態、setConfirmationErrorがその更新をReactへ知らせる関数。
   const [confirmationError, setConfirmationError] = useState("");
   const inFlight = useRef(false), sequence = useRef(0), cancelRef = useRef<HTMLButtonElement>(null);
   const callback = useRef(onMembersChange);

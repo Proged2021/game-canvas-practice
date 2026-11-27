@@ -1,8 +1,11 @@
+// ブラウザー標準の選択欄に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { ChevronDownIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function NativeSelect({
   className,
   size = "default",
@@ -33,6 +36,7 @@ function NativeSelect({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NativeSelectOption({
   className,
   ...props
@@ -46,6 +50,7 @@ function NativeSelectOption({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NativeSelectOptGroup({
   className,
   ...props

@@ -1,3 +1,5 @@
+// 文章などの目印を示す表示に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
@@ -18,6 +20,7 @@ const markerVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Marker({
   className,
   variant = "default",
@@ -39,6 +42,7 @@ function Marker({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -53,6 +57,7 @@ function MarkerIcon({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MarkerContent({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span

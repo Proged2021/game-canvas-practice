@@ -1,7 +1,11 @@
+// ワークスペースの場面・本文・画像などを、新しいワークスペースへ複製するファイルです。
+
 import { buildAvailableImageSlots, resolveStoredImageSources, rewriteConfluenceSlotSources } from "./confluence-manual-images.ts";
 import { extractLocalMarkdownImages, rewriteLocalHtmlImageSources, rewriteLocalMarkdownImageSources } from "./local-image-links.ts";
 
+// Rowは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type Row = Record<string, string | number | null>;
+// CopySourceで扱う項目を定義する。主な項目はid・slug。
 type CopySource = { id: string; slug: string };
 
 const sceneJoin = "JOIN scenes s ON s.id=t.scene_id AND s.workspace_id=t.workspace_id AND s.deleted_at IS NULL";
@@ -40,6 +44,7 @@ const tables = {
 
 // One SELECT captures content and image metadata consistently. Image bytes stay in D1.
 function snapshotSql(workspace: string) {
+  // 各要素を変換して新しい配列を作る。得られた値をsectionsに入れる。
   const sections = Object.entries(tables).map(([key, spec]) => {
     const columns: string[] = [...spec.columns];
     const selected = columns.map(column => `t.${column}`);
@@ -59,6 +64,9 @@ function snapshotSql(workspace: string) {
   return `SELECT json_object(${sections.join(",")}) AS snapshot`;
 }
 
+// existingCopyの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function existingCopy(database: D1Database, requestId: string, accountKey: string, name: string) {
   return database.prepare(`SELECT w.id,w.slug,w.name,'owner' AS role,
     (SELECT COUNT(*) FROM scenes s WHERE s.workspace_id=w.id AND s.deleted_at IS NULL) AS scene_count
@@ -68,12 +76,18 @@ async function existingCopy(database: D1Database, requestId: string, accountKey:
     .first<{id: string; slug: string; name: string; role: "owner"; scene_count: number}>();
 }
 
+// copyWorkspaceContentsの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
+// ・JSON文字列をJavaScriptの値へ戻す。
 export async function copyWorkspaceContents(database: D1Database, source: CopySource, ownerAccountKey: string, name: string, requestId: string) {
   const previous = await existingCopy(database, requestId, ownerAccountKey, name);
+  // 「previous」の場合は、ここで結果を返して後続の処理に進まない。
   if (previous) return { workspace: previous, copied: true as const };
   const captured = await database.prepare(snapshotSql("?1")).bind(source.id).first<{ snapshot: string }>();
   if (!captured || new TextEncoder().encode(captured.snapshot).byteLength > 1_500_000) throw new Error("WORKSPACE_COPY_TOO_LARGE");
   const snapshot = JSON.parse(captured.snapshot) as Record<keyof typeof tables, Row[]>;
+  // snapshot.assetsの要素を1つずつ取り出して処理する。
   for (const asset of snapshot.assets) {
     if (asset.stored_bytes !== asset.byte_size || Number(asset.chunk_count) < 1
       || asset.first_chunk !== 0 || asset.last_chunk !== Number(asset.chunk_count)-1) throw new Error("WORKSPACE_COPY_IMAGE_INCOMPLETE");
@@ -101,6 +115,7 @@ export async function copyWorkspaceContents(database: D1Database, source: CopySo
   const unavailableStoredImage = (value: string) => [...value.matchAll(storedImage)].some((match) =>
     !snapshot.assets.some(asset => asset.scene_id === match[1] && asset.asset_key === match[2]));
   const normalized = new Map<string, {markdown: string; syncedHtml: string; localHtml: string | null; localMarkdown: string | null}>();
+  // snapshot.scenesの要素を1つずつ取り出して処理する。
   for (const scene of snapshot.scenes) {
     const sceneId = String(scene.id);
     const src = snapshot.sources.find(row => row.scene_id === sceneId);
@@ -154,6 +169,7 @@ export async function copyWorkspaceContents(database: D1Database, source: CopySo
     return rewritten;
   };
   const now = new Date().toISOString();
+  // 各要素を変換して新しい配列を作る。得られた値をscenesに入れる。
   const scenes = snapshot.scenes.map(row => ({ ...row, id: sceneIds.get(String(row.id)), workspace_id: requestId,
     markdown: rewrite(normalized.get(String(row.id))!.markdown, String(row.id)), revision: 1, updated_by: `account:${ownerAccountKey}`, updated_at: now }));
   const sources = snapshot.sources.map(row => ({ ...row, scene_id: sceneIds.get(String(row.scene_id)), workspace_id: requestId,
@@ -169,7 +185,9 @@ export async function copyWorkspaceContents(database: D1Database, source: CopySo
   const insert = (table: string, columns: readonly string[], rows: object[]) => database.prepare(
     `INSERT INTO ${table} (${columns.join(",")}) SELECT ${columns.map(column => `json_extract(value,'$.${column}')`).join(",")} FROM json_each(?1)`,
   ).bind(JSON.stringify(rows));
+  // JavaScriptの値を送信や保存用のJSON文字列にする。得られた値をmappingに入れる。
   const mapping = JSON.stringify([...assetIds].map(([old, next]) => ({old, next})));
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     await database.batch([
       database.prepare(`INSERT INTO workspaces (id,slug,name,owner_email)
@@ -197,6 +215,7 @@ export async function copyWorkspaceContents(database: D1Database, source: CopySo
     throw error;
   }
   const workspace = await existingCopy(database, requestId, ownerAccountKey, name);
+  // 「!workspace」の場合は、処理を続けずにエラーを出す。
   if (!workspace) throw new Error("WORKSPACE_COPY_NOT_COMMITTED");
   return { workspace, copied: true as const };
 }

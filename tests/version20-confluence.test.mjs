@@ -1,3 +1,5 @@
+// Confluence URL、短縮リンク、画像取得経路を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -8,6 +10,7 @@ import {
   sanitizeConfluenceHtmlWithAttachments,
 } from "../lib/confluence-safe.ts";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("accepts normal Confluence Cloud page URL variants", () => {
@@ -18,6 +21,7 @@ test("accepts normal Confluence Cloud page URL variants", () => {
     "https://team.atlassian.net/wiki/pages/viewpage.action?pageId=123456",
     "https://team.atlassian.net/wiki/spaces/ABC/overview?homepageId=123456#home",
   ];
+  // urlsの要素を1つずつ取り出して処理する。
   for (const url of urls) assert.equal(parseConfluencePage(url)?.pageId, "123456");
 });
 

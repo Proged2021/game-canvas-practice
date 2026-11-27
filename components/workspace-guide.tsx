@@ -1,3 +1,5 @@
+// ワークスペースの使い方を案内する画面を表示するファイルです。
+
 "use client";
 
 import { CheckCircle2, ChevronDown, CircleHelp, FileText, Link2, Search, X } from "lucide-react";
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import "./workspace-guide.css";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceGuide({ editable }: { editable: boolean }) {
   const steps = [
     {

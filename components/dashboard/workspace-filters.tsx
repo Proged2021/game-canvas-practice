@@ -1,13 +1,17 @@
+// 検索欄・並べ替え・件数・検索クリアを表示するファイルです。
+
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { WorkspaceOrder } from "@/lib/dashboard/workspace-filters";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceFilters({ count, visibleCount, query, setQuery, order, setOrder, clearSearch }: {
   count: number; visibleCount: number; query: string; setQuery(value: string): void;
   order: WorkspaceOrder; setOrder(value: WorkspaceOrder): void; clearSearch(): void;
 }) {
+  // 「!count && !query」の場合は、ここで結果を返して後続の処理に進まない。
   if (!count && !query) return null;
   return <section className="workspace-filters mb-5 grid gap-3" aria-label="ワークスペースを探す">
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">

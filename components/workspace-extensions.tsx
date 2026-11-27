@@ -1,3 +1,5 @@
+// 拡張機能管理の画面と、登録・設定・操作確認のダイアログを組み合わせるファイルです。
+
 "use client";
 
 import { Puzzle } from "lucide-react";
@@ -11,6 +13,7 @@ import { useWorkspaceExtensions } from "./extensions/use-workspace-extensions";
 import type { WorkspaceExtensionsProps } from "./extensions/types";
 import "./workspace-extensions.css";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceExtensions(props: WorkspaceExtensionsProps) {
   const manager = useWorkspaceExtensions(props);
   const { open, setOpen, loading, error, installed } = manager;

@@ -1,3 +1,5 @@
+// 特定の場面に対応するConfluence添付画像を取得して返すファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { accessToken, getConnection } from "@/lib/confluence";
 import {
@@ -12,6 +14,7 @@ import { db } from "@/lib/db";
 
 const safeId = (value: string) => /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
+// 呼び出し元へ返すJSON応答を作る。
 function imageError(code: string, message: string, status: number) {
   console.warn("CONFLUENCE_IMAGE_PROXY", { code, status });
   return Response.json(
@@ -26,6 +29,10 @@ function imageError(code: string, message: string, status: number) {
   );
 }
 
+// GETの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function GET(
   _request: Request,
   {
@@ -40,7 +47,9 @@ export async function GET(
   },
 ) {
   const { slug, sceneId, pageId, attachmentId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!safeId(sceneId) || !/^\d{1,30}$/.test(pageId) || !safeId(attachmentId))
     return imageError("INVALID_IMAGE_ID", "画像IDが正しくありません。", 400);
@@ -54,6 +63,7 @@ export async function GET(
       WHERE a.workspace_id=?1 AND a.scene_id=?2 AND a.page_id=?3 AND a.attachment_id=?4`)
     .bind(auth.membership.workspace_id, sceneId, pageId, attachmentId)
     .first<{ media_type: string; file_size: number; download_path: string }>();
+  // 「!mapping」の場合は、ここで結果を返して後続の処理に進まない。
   if (!mapping)
     return imageError(
       "SCENE_ATTACHMENT_RELATION_MISSING",
@@ -69,9 +79,11 @@ export async function GET(
   const connection = await getConnection(auth.membership.workspace_id);
   if (!connection?.cloud_id || !connection.access_token_ciphertext)
     return imageError("CONFLUENCE_NOT_CONNECTED", "Confluenceが未接続です。", 409);
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const token = await accessToken(connection);
     const metadataUrl = `https://api.atlassian.com/ex/confluence/${connection.cloud_id}/wiki/api/v2/attachments/${encodeURIComponent(attachmentId)}`;
+    // サーバーにリクエストを送る。得られた値をmetadataResponseに入れる。
     const metadataResponse = await fetch(metadataUrl, {
       redirect: "manual",
       headers: { authorization: `Bearer ${token}`, accept: "application/json" },

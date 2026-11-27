@@ -1,3 +1,5 @@
+// 自作拡張のURL検証、登録、停止、一覧の分離を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
@@ -11,24 +13,33 @@ const W = "custom-workspace", OTHER = "other-workspace", ORIGIN = "https://game-
 const directory = new URL("../drizzle/", import.meta.url);
 const migrations = await Promise.all((await readdir(directory)).filter(name => name.endsWith(".sql")).sort()
   .map(name => readFile(new URL(name, directory), "utf8")));
+// Statementで扱う項目を定義する。主な項目はbind・first・all・run。
 type Statement = { bind(...values: SQLInputValue[]): Statement; first(): Promise<Record<string, unknown> | null>;
   all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<{ success: boolean; meta: { changes: number } }> };
+// Contextで扱う項目を定義する。主な項目はparams。
 type Context = { params: Promise<{ slug: string }> };
+// Extensionで扱う項目を定義する。主な項目はid・kind・visibility・group。
 type Extension = { id: string; kind: string; visibility: string; group: string; name: string; description: string; url: string;
   installed: boolean; enabled: boolean; available: boolean; configured: boolean; online: null; href: string; revision: number };
+// Apiは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type Api = Record<"GET" | "POST" | "PUT" | "DELETE", (request: Request, context: Context) => Promise<Response>>;
+// Routesで扱う項目を定義する。主な項目はapi・open・deletion。
 type Routes = { api: Api; open: { GET(request: Request, context: { params: Promise<{ slug: string; extensionId: string }> }): Promise<Response> };
   deletion: { deleteWorkspaceGraph(workspace: { id: string; slug: string; name: string }): Promise<void> } };
 
+// 準備したデータベース操作を実行する。
 async function fixture(t: { after(callback: () => void): void }) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const run = (sql: string, ...values: SQLInputValue[]) => sqlite.prepare(sql).run(...values);
+  // [[W, "demo"], [OTHER, "other"]]の要素を1つずつ取り出して処理する。
   for (const [id, slug] of [[W, "demo"], [OTHER, "other"]]) {
     run("INSERT INTO workspaces(id,slug,name,owner_email) VALUES (?,?,?,'account:owner')", id, slug, slug);
     run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'owner','owner')", id);
   }
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'viewer','viewer'),(?,'editor','editor')", W, W);
   let beforeQuery: { match(sql: string, method: string): boolean; callback(): void } | null = null;
   const queryHook = (sql: string, method: string) => {
@@ -75,6 +86,7 @@ async function fixture(t: { after(callback: () => void): void }) {
   return { sqlite, run, state, routes,
     before(match: (sql: string, method: string) => boolean, callback: () => void) { beforeQuery = { match, callback }; } };
 }
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 function request(method = "GET", body?: unknown, slug = "demo", headers: Record<string, string> = {}) {
   return new Request(`${ORIGIN}/api/workspaces/${slug}/extensions`, { method,
     headers: { origin: ORIGIN, "content-type": "application/json", "x-plotline-csrf": "workspace-extensions", ...headers },
@@ -83,11 +95,13 @@ function request(method = "GET", body?: unknown, slug = "demo", headers: Record<
 }
 const context = (slug = "demo") => ({ params: Promise.resolve({ slug }) });
 const input = (extra = {}) => ({ name: "自作ツール", description: "説明", url: "https://tools.example/app?existing=1#start", group: "資料", ...extra });
+// addはf・data・slugを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function add(f: Awaited<ReturnType<typeof fixture>>, data = input(), slug = "demo") {
   const response = await f.routes.api.POST(request("POST", data, slug), context(slug));
   assert.equal(response.status, 201, await response.clone().text());
   return (await response.json<{ extension: Extension }>()).extension;
 }
+// openはf・id・slugを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function open(f: Awaited<ReturnType<typeof fixture>>, id: string, slug = "demo") {
   return f.routes.open.GET(new Request(`${ORIGIN}/w/${slug}/extensions/custom/${id}/open`), { params: Promise.resolve({ slug, extensionId: id }) });
 }
@@ -128,6 +142,7 @@ test("owner can register, edit, pause, resume and remove a custom extension with
   response = await f.routes.api.PUT(request("PUT", { id: row.id, ...input({ name: "競合した編集" }), baseRevision: 1 }), context());
   assert.equal(response.status, 409);
   assert.equal(f.sqlite.prepare("SELECT name FROM workspace_custom_extensions WHERE id=?").get(row.id)?.name, "変更後");
+  // [false, false, true]の要素を1つずつ取り出して処理する。
   for (const enabled of [false, false, true]) {
     const changed = await f.routes.api.PUT(request("PUT", { id: row.id, enabled }), context());
     assert.equal(changed.status, 200);
@@ -143,9 +158,11 @@ test("public catalog is empty and both listing and direct IDs remain scoped even
   const f = await fixture(t), local = await add(f), foreign = await add(f, input({ name: "他所の秘密" }), "other");
   const response = await f.routes.api.GET(request(), context());
   assertPrivate(response);
+  // JSONとして応答を読み書きする。得られた値をbodyに入れる。
   const body = await response.json<{ catalog: unknown[]; extensions: Extension[] }>();
   assert.deepEqual(body.catalog, []); assert.deepEqual(body.extensions.map(row => row.id), [local.id]);
   assert.ok(!JSON.stringify(body).includes("他所の秘密")); assert.ok(!JSON.stringify(body).includes(foreign.id));
+  // ["PUT", "DELETE"] as constの要素を1つずつ取り出して処理する。
   for (const method of ["PUT", "DELETE"] as const) {
     const denied = await f.routes.api[method](request(method, { id: foreign.id, enabled: false }), context());
     assert.equal(denied.status, 404); assertPrivate(denied);
@@ -156,6 +173,7 @@ test("public catalog is empty and both listing and direct IDs remain scoped even
 
 test("editors and viewers can use registered extensions but all mutations require owner", async t => {
   const f = await fixture(t), row = await add(f);
+  // ["editor", "viewer"]の要素を1つずつ取り出して処理する。
   for (const actor of ["editor", "viewer"]) {
     f.state.actor = actor;
     const list = await f.routes.api.GET(request(), context()); assert.equal(list.status, 200);
@@ -170,6 +188,7 @@ test("editors and viewers can use registered extensions but all mutations requir
 
 test("anonymous and nonmembers cannot list, mutate, or launch through a copied link", async t => {
   const f = await fixture(t), row = await add(f);
+  // [[null, 401], ["stranger", 404]] as constの要素を1つずつ取り出して処理する。
   for (const [actor, status] of [[null, 401], ["stranger", 404]] as const) {
     f.state.actor = actor;
     for (const method of ["GET", "POST", "PUT", "DELETE"] as const) {
@@ -216,6 +235,7 @@ test("launch rechecks current membership and enabled state after authorization a
   const response = await open(f, row.id); assert.equal(response.status, 302); assertPrivate(response);
   assert.equal(response.headers.get("location"), input().url);
   assert.equal(response.headers.get("set-cookie"), null); assert.equal(await response.text(), "");
+  // ["membership", "enabled"] as constの要素を1つずつ取り出して処理する。
   for (const revoke of ["membership", "enabled"] as const) {
     f.run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'owner','owner') ON CONFLICT(workspace_id,account_key) DO UPDATE SET role='owner'", W);
     f.run("UPDATE workspace_custom_extensions SET enabled=1 WHERE id=?", row.id);
@@ -239,6 +259,7 @@ test("membership revoked during listing returns no custom rows", async t => {
 
 test("the per-workspace limit is checked in the insert statement, including competing additions", async t => {
   const f = await fixture(t);
+  // 実行するSQLを準備する。得られた値をinsertに入れる。
   const insert = f.sqlite.prepare("INSERT INTO workspace_custom_extensions(id,workspace_id,name,url) VALUES (?,?,'tool','https://tool.example/')");
   for (let index = 0; index < 99; index++) insert.run(randomUUID(), W);
   for (let index = 0; index < 100; index++) insert.run(randomUUID(), OTHER);
@@ -254,6 +275,7 @@ test("the per-workspace limit is checked in the insert statement, including comp
 });
 
 test("workspace deletion removes only its custom rows with foreign-key enforcement on or off", async t => {
+  // [true, false]の要素を1つずつ取り出して処理する。
   for (const foreignKeys of [true, false]) {
     const f = await fixture(t), local = await add(f), other = await add(f, input(), "other");
     f.sqlite.exec(`PRAGMA foreign_keys=${foreignKeys ? "ON" : "OFF"}`);

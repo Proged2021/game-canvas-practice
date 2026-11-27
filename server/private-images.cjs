@@ -1,3 +1,5 @@
+// 画像結果を暗号化してメモリに保持し、期限や受信状況に応じて破棄するファイルです。
+
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const envelope=require('./image-envelope.cjs');
 const EncryptedMemory=require('./encrypted-memory.cjs');

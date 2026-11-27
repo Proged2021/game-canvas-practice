@@ -1,5 +1,9 @@
+// 文字列をクリップボードへコピーし、通常の方法が使えない場合の代替処理も行うファイルです。
+
+// CopyMethodで受け付ける値を「clipboard」「fallback」「failed」に限定する。
 export type CopyMethod = "clipboard" | "fallback" | "failed";
 
+// CopyEnvironmentで扱う項目を定義する。主な項目はnavigator・document。navigator・documentは省略できる。
 type CopyEnvironment = {
   navigator?: Navigator | null;
   document?: Document | null;
@@ -13,6 +17,7 @@ function browserEnvironment(): CopyEnvironment {
 }
 
 function fallbackCopy(text: string, documentObject: Document | null | undefined) {
+  // 「!documentObject?.body」の場合は、ここで結果を返して後続の処理に進まない。
   if (!documentObject?.body) return false;
   const textarea = documentObject.createElement("textarea");
   const activeElement = documentObject.activeElement
@@ -36,6 +41,7 @@ function fallbackCopy(text: string, documentObject: Document | null | undefined)
     pointerEvents: "none",
   });
   documentObject.body.appendChild(textarea);
+  // 失敗はcatchで扱う。成功・失敗にかかわらずfinallyが最後に動く。
   try {
     textarea.focus({ preventScroll: true });
     textarea.select();
@@ -64,10 +70,12 @@ function fallbackCopy(text: string, documentObject: Document | null | undefined)
   }
 }
 
+// copyTextWithFallbackはtext・environmentを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function copyTextWithFallback(
   text: string,
   environment: CopyEnvironment = browserEnvironment(),
 ): Promise<CopyMethod> {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     if (environment.navigator?.clipboard?.writeText) {
       await environment.navigator.clipboard.writeText(text);

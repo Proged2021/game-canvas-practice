@@ -1,3 +1,4 @@
+/* ワークスペースの使い方案内の見た目を定義するファイルです。 */
 .workspace-guide-dialog {
   width: min(660px, calc(100vw - 32px));
   max-width: 660px;

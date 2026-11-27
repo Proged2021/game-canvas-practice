@@ -1,3 +1,5 @@
+// Markdownの本文を、リンク・画像・数式・図を含む表示に変換するファイルです。
+
 "use client";
 import { useEffect, useId, useRef } from "react";
 import ReactMarkdown from "react-markdown";
@@ -22,14 +24,17 @@ const SVG_ATTRIBUTES = new Set([
   "marker-start", "marker-mid", "marker-end", "offset", "stop-color", "stop-opacity", "clip-path", "mask", "role", "aria-label", "style",
 ]);
 
+// safeSvgCssはvalueを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function safeSvgCss(value: string) {
   return !/@import|javascript:|data:|expression\s*\(|url\((?!\s*#)/i.test(value);
 }
 
+// sanitizeMermaidSvgはsvgを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function sanitizeMermaidSvg(svg: string) {
   const document = new DOMParser().parseFromString(svg, "image/svg+xml");
   if (document.querySelector("parsererror") || document.documentElement.localName !== "svg") return "";
   const elements = [document.documentElement, ...document.documentElement.querySelectorAll("*")];
+  // elementsの要素を1つずつ取り出して処理する。
   for (const element of elements) {
     if (!SVG_TAGS.has(element.localName)) {
       element.remove();
@@ -49,9 +54,14 @@ export function sanitizeMermaidSvg(svg: string) {
   return new XMLSerializer().serializeToString(root);
 }
 
+// Mermaidの中で行うこと。
+// ・表示の反映後に動く処理を登録する。
+// ・表示する画面の構造を組み立てる。
 function Mermaid({ source }: { source: string }) {
+  // 再描画せずに覚えておく値や参照を用意する。得られた値をrefに入れる。
   const ref = useRef<HTMLDivElement>(null);
   const id = useId().replace(/:/g, "");
+  // 表示の反映後に動く処理を登録する。
   useEffect(() => {
     let active = true;
     import("mermaid").then(async ({ default: mermaid }) => {
@@ -80,6 +90,7 @@ function Mermaid({ source }: { source: string }) {
   return <div className="mermaid-block" role="img" aria-label="Mermaid図" ref={ref} />;
 }
 
+// 表示する画面の構造を組み立てる。
 function SafeMarkdownLink({ node, ...props }: React.ComponentPropsWithoutRef<"a"> & { node?: unknown }) {
   void node;
   const external = /^(?:https?:|mailto:)/i.test(props.href ?? "");
@@ -88,6 +99,7 @@ function SafeMarkdownLink({ node, ...props }: React.ComponentPropsWithoutRef<"a"
     : <a {...props} />;
 }
 
+// 表示する画面の構造を組み立てる。
 function SafeMarkdownImage({ node, alt, ...props }: React.ComponentPropsWithoutRef<"img"> & { node?: unknown }) {
   void node;
   // Markdown images can use protected same-origin asset routes, which are not compatible with image optimization.
@@ -95,6 +107,7 @@ function SafeMarkdownImage({ node, alt, ...props }: React.ComponentPropsWithoutR
   return <img {...props} alt={alt ?? ""} loading="lazy" decoding="async" />;
 }
 
+// 表示する画面の構造を組み立てる。
 export function MarkdownView({ markdown }: { markdown: string }) {
   return (
     <div className="markdown-body">

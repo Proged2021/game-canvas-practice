@@ -1,3 +1,5 @@
+// ボタンなどから開くメニューに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,12 +8,14 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenu({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
@@ -20,6 +24,7 @@ function DropdownMenuPortal({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuTrigger({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
@@ -31,6 +36,7 @@ function DropdownMenuTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuContent({
   className,
   sideOffset = 4,
@@ -51,6 +57,7 @@ function DropdownMenuContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Group>) {
@@ -59,6 +66,7 @@ function DropdownMenuGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuItem({
   className,
   inset,
@@ -82,6 +90,7 @@ function DropdownMenuItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuCheckboxItem({
   className,
   children,
@@ -108,6 +117,7 @@ function DropdownMenuCheckboxItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuRadioGroup({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>) {
@@ -119,6 +129,7 @@ function DropdownMenuRadioGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuRadioItem({
   className,
   children,
@@ -143,6 +154,7 @@ function DropdownMenuRadioItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuLabel({
   className,
   inset,
@@ -163,6 +175,7 @@ function DropdownMenuLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuSeparator({
   className,
   ...props
@@ -176,6 +189,7 @@ function DropdownMenuSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuShortcut({
   className,
   ...props
@@ -192,12 +206,14 @@ function DropdownMenuShortcut({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuSub({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Sub>) {
   return <DropdownMenuPrimitive.Sub data-slot="dropdown-menu-sub" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuSubTrigger({
   className,
   inset,
@@ -222,6 +238,7 @@ function DropdownMenuSubTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function DropdownMenuSubContent({
   className,
   ...props

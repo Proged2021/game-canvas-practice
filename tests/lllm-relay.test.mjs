@@ -1,3 +1,5 @@
+// 暗号化中継の認証、ジョブ所有者、断片送信と結果取得を確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -29,14 +31,22 @@ await build({stdin:{contents:`export * as user from './app/api/workspaces/[slug]
 const routes=await import(output.href);
 const context=slug=>({params:Promise.resolve({slug:slug||'minamomura'})});
 const browserSessions=new Map();
+// sessionTokenの中で行うこと。
+// ・実行するSQLを準備する。
+// ・JavaScriptの値を送信や保存用のJSON文字列にする。
+// ・準備したデータベース操作を実行する。
 function sessionToken(slug='minamomura',account=state.user){
+ // 「!account」の場合は、ここで結果を返して後続の処理に進まない。
  if(!account)return null;
  const workspace=sqlite.prepare('SELECT id FROM workspaces WHERE slug=?').get(slug);if(!workspace)return null;
+ // JavaScriptの値を送信や保存用のJSON文字列にする。得られた値をkeyに入れる。
  const key=JSON.stringify([workspace.id,account]);if(browserSessions.has(key))return browserSessions.get(key);
  const token=randomBytes(32).toString('hex'),hash=createHash('sha256').update(token).digest('hex'),now=Date.now();
+ // 準備したデータベース操作を実行する。
  sqlite.prepare("INSERT INTO lllm_browser_authorizations(token_hash,kind,workspace_id,account_key,created_at,expires_at) VALUES(?,'session',?,?,?,?)").run(hash,workspace.id,account,now,now+4*60*60*1000);
  browserSessions.set(key,token);return token;
 }
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 const req=(url,body,connector=false)=>{
  const slug=/^\/api\/workspaces\/([^/]+)\/extensions\/lllm(?:\?|$)/.exec(url)?.[1];
  const session=!connector&&slug?sessionToken(decodeURIComponent(slug)):null;
@@ -45,8 +55,10 @@ const req=(url,body,connector=false)=>{
 const user=(body,slug='minamomura')=>routes.user.POST(req('/api/workspaces/'+slug+'/extensions/lllm',body),context(slug));
 const get=(query='',slug='minamomura')=>routes.user.GET(req('/api/workspaces/'+slug+'/extensions/lllm'+query),context(slug));
 const connector=async body=>routes.connector.POST(req('/api/lllm-connector',body,true));
+// pollでJSONとして応答を読み書きする。
 const poll=async()=> (await connector({action:'poll',active:[]})).json();
 await connector({action:'boot',active:[]});
+// createはpartsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 const create=async (parts=1)=>{const id=randomUUID();assert.equal((await user({action:'create',id,parts})).status,201);return id;};
 async function ready(){const id=await create();await user({action:'chunk',id,part:0,ciphertext:'YQ=='});assert.equal((await user({action:'submit',id})).status,200);return id;}
 async function reset(){sqlite.exec("DELETE FROM lllm_bridge_chunks;DELETE FROM lllm_bridge_jobs;DELETE FROM lllm_browser_authorizations;UPDATE workspace_extensions SET enabled=1;");browserSessions.clear();state.user='alice';await connector({action:'poll',active:[]});}
@@ -80,6 +92,7 @@ test('dynamic script and style responses prohibit caching and never resolve arbi
  assert.match(await readFile(new URL('../app/apps/lllm/[slug]/route.ts',import.meta.url),'utf8'),/clear-site-data/);
 });
 
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 const install = (slug, enabled=true) => routes.extensions.PUT(new Request(origin+'/api/workspaces/'+slug+'/extensions', {
  method:'PUT',headers:{origin,'content-type':'application/json','x-plotline-csrf':'workspace-extensions'},
  body:JSON.stringify({id:'lllm',enabled})}),context(slug));
@@ -87,8 +100,10 @@ const install = (slug, enabled=true) => routes.extensions.PUT(new Request(origin
 test('the server owner can install in the demo; unrelated owners and same names grant no access',async()=>{
  await reset();
  sqlite.exec("INSERT INTO workspaces VALUES('demo','demo','水無墓村デモ用','old'),('foreign','foreign','水無墓村','old');INSERT INTO account_memberships VALUES('demo','alice','owner'),('demo','bob','viewer'),('foreign','mallory','owner'),('foreign','alice','viewer');");
+ // JSONとして応答を読み書きする。得られた値をunprovidedに入れる。
  const unprovided=await (await routes.extensions.GET(req('/api/workspaces/demo/extensions'),context('demo'))).json();
  assert.equal(unprovided.extensions.length,0);
+ // 準備したデータベース操作を実行する。
  sqlite.prepare("INSERT INTO workspace_extension_providers(workspace_id,extension_id,source_workspace_id) VALUES(?,'lllm',?)").run('demo',W);
  const catalog=await (await routes.extensions.GET(req('/api/workspaces/demo/extensions'),context('demo'))).json();
  assert.equal(catalog.extensions[0].available,true);assert.equal(catalog.extensions[0].enabled,false);
@@ -98,6 +113,7 @@ test('the server owner can install in the demo; unrelated owners and same names 
  assert.equal((await get('','foreign')).status,403);
 });
 
+// readyInはslugを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function readyIn(slug){const id=randomUUID();assert.equal((await user({action:'create',id,parts:1},slug)).status,201);await user({action:'chunk',id,part:0,ciphertext:'YQ=='},slug);assert.equal((await user({action:'submit',id},slug)).status,200);return id;}
 
 test('the same member is isolated across workspaces, including the local GPU identity',async()=>{
@@ -118,7 +134,9 @@ test('stopping the demo cleans only its data and keeps the source workspace usab
 
 test('removing the shared server owner revokes pending jobs, active jobs and results',async()=>{
  await reset();const id=await readyIn('demo');await poll();
+ // 準備したデータベース操作を実行する。
  sqlite.prepare("UPDATE account_memberships SET role='editor' WHERE workspace_id=? AND account_key='alice'").run(W);
+ // 処理の成否にかかわらず、最後にfinallyの処理が動く。
  try{assert.equal((await get('','demo')).status,403);assert.deepEqual((await (await connector({action:'poll',active:[id]})).json()).active,[]);assert.equal((await connector({action:'write',id,part:0,ciphertext:'YQ=='})).status,404);}
  finally{sqlite.prepare("UPDATE account_memberships SET role='owner' WHERE workspace_id=? AND account_key='alice'").run(W);}
 });

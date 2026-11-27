@@ -1,3 +1,5 @@
+// Confluence本文と画像の同期、および取得能力の診断を扱うファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
@@ -37,6 +39,7 @@ import {
   storageImagesToViewHtml,
 } from "@/lib/confluence-safe";
 
+// SyncFailureで扱う項目を定義する。主な項目はerror・nextAction・code・status。
 type SyncFailure = {
   error: string;
   nextAction: string;
@@ -44,20 +47,30 @@ type SyncFailure = {
   status: number;
 };
 
+// atlassianFailureはstatusを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function atlassianFailure(status: number): SyncFailure {
+  // 「status === 401」の場合は、ここで結果を返して後続の処理に進まない。
   if (status === 401)
     return { error: atlassianError(status), nextAction: "選択中の場面からAtlassianへ再接続してください。", code: "ATLASSIAN_REAUTH_REQUIRED", status: 409 };
+  // 「status === 403」の場合は、ここで結果を返して後続の処理に進まない。
   if (status === 403)
     return { error: atlassianError(status), nextAction: "対象ページの共有設定とread:page:confluence権限を確認してください。", code: "ATLASSIAN_PAGE_FORBIDDEN", status: 403 };
+  // 「status === 404」の場合は、ここで結果を返して後続の処理に進まない。
   if (status === 404)
     return { error: atlassianError(status), nextAction: "接続したConfluenceサイトの通常ページURLまたは数値ページIDを確認してください。", code: "ATLASSIAN_PAGE_NOT_FOUND", status: 404 };
+  // 「status === 429」の場合は、ここで結果を返して後続の処理に進まない。
   if (status === 429)
     return { error: atlassianError(status), nextAction: "数分待ってから同期を1回だけ実行してください。", code: "ATLASSIAN_RATE_LIMITED", status: 429 };
+  // 「status >= 500」の場合は、ここで結果を返して後続の処理に進まない。
   if (status >= 500)
     return { error: atlassianError(status), nextAction: "Atlassianの稼働状況を確認し、時間をおいて再試行してください。", code: "ATLASSIAN_UNAVAILABLE", status: 502 };
   return { error: atlassianError(status), nextAction: "URLとページの閲覧権限を確認してください。", code: "ATLASSIAN_REQUEST_FAILED", status: 502 };
 }
 
+// saveFailureの中で行うこと。
+// ・複数のデータベース操作をまとめて実行する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function saveFailure(workspaceId: string, sceneId: string, failure: SyncFailure, extra: Record<string, unknown> = {}) {
   const database = db();
   await database.batch([
@@ -74,12 +87,14 @@ async function saveFailure(workspaceId: string, sceneId: string, failure: SyncFa
   );
 }
 
+// 呼び出し元へ返すJSON応答を作る。
 function noStoreJson(body: unknown, init: ResponseInit = {}) {
   const headers = new Headers(init.headers);
   headers.set("cache-control", "no-store");
   return Response.json(body, { ...init, headers });
 }
 
+// imageDiagnosticFailureはdiagnosticを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function imageDiagnosticFailure(diagnostic: SafeImageDiagnostic): SyncFailure {
   const reconnect = diagnosticNeedsReconnect(diagnostic);
   return {
@@ -90,6 +105,9 @@ function imageDiagnosticFailure(diagnostic: SafeImageDiagnostic): SyncFailure {
   };
 }
 
+// diagnosticHashesの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・各要素を変換して新しい配列を作る。
 async function diagnosticHashes(values: string[]) {
   const unique = [...new Set(values.map(normalizeConfluenceFilename).filter(Boolean))].slice(0, 20);
   return Promise.all(unique.map(async (value) => {
@@ -98,8 +116,14 @@ async function diagnosticHashes(values: string[]) {
   }));
 }
 
+// runの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function run(request: Request, slug: string, checkOnly: boolean) {
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, checkOnly ? undefined : ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   let sceneId = new URL(request.url).searchParams.get("sceneId") ?? "";
   let input: string | undefined;
@@ -120,6 +144,7 @@ async function run(request: Request, slug: string, checkOnly: boolean) {
     .prepare("SELECT id,confluence_page_url FROM scenes WHERE id=?1 AND workspace_id=?2 AND deleted_at IS NULL")
     .bind(sceneId, auth.membership.workspace_id)
     .first<{ id: string; confluence_page_url: string | null }>();
+  // 「!scene」の場合は、ここで結果を返して後続の処理に進まない。
   if (!scene) return noStoreJson({ error: "場面が見つかりません。", runtimeVersion: PLOTLINE_RUNTIME_VERSION }, { status: 404 });
   const source = await db()
     .prepare("SELECT * FROM scene_confluence_sources WHERE scene_id=?1 AND workspace_id=?2")
@@ -137,6 +162,7 @@ async function run(request: Request, slug: string, checkOnly: boolean) {
       : scene.confluence_page_url
         ? parseConfluencePage(scene.confluence_page_url)
         : null;
+  // 「!parsed」の場合は、ここで結果を返して後続の処理に進まない。
   if (!parsed)
     return noStoreJson(
       {
@@ -147,6 +173,7 @@ async function run(request: Request, slug: string, checkOnly: boolean) {
       },
       { status: 400 },
     );
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const token = await accessToken(connection);
     if (parsed.shortUrl) {
@@ -412,10 +439,12 @@ async function run(request: Request, slug: string, checkOnly: boolean) {
   }
 }
 
+// 準備したデータベース操作を実行する。
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   return run(request, (await params).slug, false);
 }
 
+// 準備したデータベース操作を実行する。
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   return run(request, (await params).slug, true);
 }

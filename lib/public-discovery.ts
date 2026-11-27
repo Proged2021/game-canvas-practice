@@ -1,3 +1,5 @@
+// 公開サイトの名前・説明・正規URLと、検索向けの応答をまとめるファイルです。
+
 /** Public product information only. Never add workspace or member data here. */
 export const PUBLIC_SITE_ORIGIN = "https://game-canvas.app";
 // Public ownership proof for the user-approved Google Search Console account.

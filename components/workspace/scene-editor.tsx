@@ -1,3 +1,5 @@
+// 選択中の場面メモを編集し、Markdown表示と保存状態を示すファイルです。
+
 "use client";
 
 import { CircleDot, FileText, Link2, Plus } from "lucide-react";
@@ -7,6 +9,7 @@ import { MarkdownView } from "@/components/markdown-view";
 import type { WorkspaceViewModel } from './view-model';
 import { ConfluenceSettingsDialog } from './confluence-settings-dialog';
 
+// 表示する画面の構造を組み立てる。
 export function SceneEditor({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     editMode,

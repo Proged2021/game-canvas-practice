@@ -1,3 +1,5 @@
+// 拡張機能の停止や削除などを実行する前に確認を表示するファイルです。
+
 import { AlertCircle, Loader2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -6,6 +8,7 @@ import {
 import { actionNames, displayName } from "./display";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionActionDialog({ manager }: { manager: ExtensionManager }) {
   const { pending, saving, setPending, cancelRef, workspaceName, actionError, error, manage, apply } = manager;
 

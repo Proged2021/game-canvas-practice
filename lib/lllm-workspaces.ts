@@ -1,3 +1,5 @@
+// AI STUDIOを提供できるワークスペースと、利用者の参加条件を確認するファイルです。
+
 import { db } from "@/lib/db";
 import { LLLM_WORKSPACE_ID } from "@/lib/lllm-policy";
 
@@ -20,22 +22,32 @@ export const LLLM_MEMBER_ACCOUNTS_SQL = `
   SELECT account_key FROM account_memberships WHERE workspace_id='${LLLM_WORKSPACE_ID}'
 `;
 
+// lllmActorMemberの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function lllmActorMember(accountKey: string) {
   return !!await db().prepare(`SELECT 1 AS allowed WHERE ? IN (${LLLM_MEMBER_ACCOUNTS_SQL})`)
     .bind(accountKey).first();
 }
 
+// lllmWorkspaceAvailableの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function lllmWorkspaceAvailable(workspaceId: string) {
   return !!await db().prepare(`SELECT 1 AS allowed WHERE ? IN (${LLLM_WORKSPACES_SQL})`)
     .bind(workspaceId).first();
 }
 
+// lllmWorkspaceProvidedの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function lllmWorkspaceProvided(workspaceId: string) {
   return !!await db().prepare(`SELECT 1 AS provided FROM workspace_extension_providers
     WHERE workspace_id=? AND extension_id='lllm' AND source_workspace_id=?`)
     .bind(workspaceId, LLLM_WORKSPACE_ID).first();
 }
 
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 export async function lllmActor(workspaceId: string, accountKey: string) {
   // Preserve existing sessions in the original workspace during deployment.
   if (workspaceId === LLLM_WORKSPACE_ID) return accountKey;

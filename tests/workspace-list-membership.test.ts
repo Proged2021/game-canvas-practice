@@ -1,3 +1,5 @@
+// 利用者の参加情報に基づくワークスペース一覧を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -32,10 +34,12 @@ const compiled = { exports: {} as {
 } };
 new Function("require", "module", "exports", bundle.outputFiles[0].text)(createRequire(import.meta.url), compiled, compiled.exports);
 
+// 準備したデータベース操作を実行する。
 function fixture(t: { after(callback: () => void): void }) {
   const sqlite = new DatabaseSync(":memory:");
   t.after(() => { state.env.DB = null; state.accountKey = "alice"; sqlite.close(); });
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const run = (sql: string, ...values: SQLInputValue[]) => sqlite.prepare(sql).run(...values);
   const addWorkspace = (id: string, name: string, updatedAt: string, owner = "account:bob") => run(
@@ -47,6 +51,7 @@ function fixture(t: { after(callback: () => void): void }) {
   addWorkspace("pending-invite", "水無墓村デモ用", "2026-04-01");
   addWorkspace("owner-without-membership", "水無墓村の別企画", "2026-05-01", "account:alice");
   addWorkspace("foreign-same-name", "水無墓村", "2026-06-01");
+  // 準備したデータベース操作を実行する。
   run(`INSERT INTO account_memberships (workspace_id,account_key,role) VALUES
     ('joined-owner','alice','owner'),('joined-editor','alice','editor'),('joined-viewer','alice','viewer'),
     ('joined-viewer','bob','editor'),('foreign-same-name','bob','owner')`);
@@ -91,6 +96,7 @@ test("the real listing API uses the authenticated account and cannot expose matc
   assert.equal(response.status, 200);
   const body = await response.json() as { workspaces: WorkspaceSummary[] };
   assert.deepEqual(body.workspaces.filter((workspace) => workspace.name.includes("水無墓村")).map((workspace) => workspace.slug), ["joined-owner"]);
+  // body.workspacesの要素を1つずつ取り出して処理する。
   for (const workspace of body.workspaces) assert.deepEqual(Object.keys(workspace).sort(), ["name", "role", "scene_count", "slug"]);
   state.accountKey = "bob";
   const other = await (await compiled.exports.getWorkspaces()).json() as { workspaces: WorkspaceSummary[] };

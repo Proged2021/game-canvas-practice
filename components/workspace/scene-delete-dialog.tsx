@@ -1,8 +1,11 @@
+// 場面を削除する前に対象と注意内容を確認するファイルです。
+
 "use client";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function SceneDeleteDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const { deleteTarget, setDeleteTarget, deleteSaving, deleteCancelRef, deleteScene } = workspace;
   return (

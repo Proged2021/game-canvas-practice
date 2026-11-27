@@ -1,3 +1,5 @@
+// 場面の追加・選択・並べ替え・削除・復元の操作を作るファイルです。
+
 import { applyScenePositions } from "@/lib/scene-draft-saver";
 import { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createSceneHistory } from "@/lib/scene-history";
@@ -5,6 +7,7 @@ import { chooseSceneAfterDeletion, stableSceneOrder } from "@/lib/scene-order";
 import type { Scene, DeletedScene } from './types';
 import type { WorkspaceState } from './use-workspace-state';
 
+// SceneManagementContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type SceneManagementContext = Pick<
   WorkspaceState,
   | "setSceneTitle"
@@ -49,6 +52,7 @@ export type SceneManagementContext = Pick<
   load: () => Promise<void>;
 };
 
+// createSceneManagementはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createSceneManagement(context: SceneManagementContext) {
   const {
     setSceneTitle,

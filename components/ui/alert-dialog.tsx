@@ -1,3 +1,5 @@
+// 確認してから操作を決めるダイアログに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,12 +8,14 @@ import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
+// 表示する画面の構造を組み立てる。
 function AlertDialog({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogTrigger({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
@@ -20,6 +24,7 @@ function AlertDialogTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogPortal({
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
@@ -28,6 +33,7 @@ function AlertDialogPortal({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogOverlay({
   className,
   ...props
@@ -44,6 +50,7 @@ function AlertDialogOverlay({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogContent({
   className,
   size = "default",
@@ -67,6 +74,7 @@ function AlertDialogContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogHeader({
   className,
   ...props
@@ -83,6 +91,7 @@ function AlertDialogHeader({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogFooter({
   className,
   ...props
@@ -99,6 +108,7 @@ function AlertDialogFooter({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogTitle({
   className,
   ...props
@@ -115,6 +125,7 @@ function AlertDialogTitle({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogDescription({
   className,
   ...props
@@ -128,6 +139,7 @@ function AlertDialogDescription({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogMedia({
   className,
   ...props
@@ -144,6 +156,7 @@ function AlertDialogMedia({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogAction({
   className,
   variant = "default",
@@ -162,6 +175,7 @@ function AlertDialogAction({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDialogCancel({
   className,
   variant = "outline",

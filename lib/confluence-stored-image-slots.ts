@@ -1,7 +1,11 @@
+// 保存済み画像と本文の画像位置を対応付け、削除や編集後の参照を整えるファイルです。
+
 import { buildAvailableImageSlots, normalizeManualFilename, rewriteConfluenceSlotSources } from "./confluence-manual-images.ts";
 import { MAX_CONFLUENCE_IMAGE_BYTES, SAFE_IMAGE_MEDIA_TYPES } from "./confluence-safe.ts";
 
+// StoredAssetで扱う項目を定義する。主な項目はasset_key・slot_key・original_filename・mime。slot_keyは省略できる。
 type StoredAsset = { asset_key: string; slot_key?: string; original_filename: string; mime: string; byte_size: number };
+// Inputで扱う項目を定義する。主な項目はdatabase・workspaceId・sceneId・pageId。
 type Input = {
   database: D1Database;
   workspaceId: string;
@@ -12,6 +16,7 @@ type Input = {
   sceneMarkdown?: string | null;
 };
 
+// 条件に合う最初の要素を探す。
 function attribute(tag: string, name: string) {
   return tag.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"))?.slice(1).find(value => value !== undefined) ?? "";
 }
@@ -23,6 +28,10 @@ const available = `a.byte_size>0 AND a.byte_size<=${MAX_CONFLUENCE_IMAGE_BYTES}
   AND a.byte_size=(SELECT COALESCE(SUM(length(chunk.data)),0) FROM scene_confluence_asset_chunks chunk WHERE chunk.asset_key=a.asset_key)`;
 const valid = (asset: StoredAsset) => /^[a-f0-9]{32}$/.test(asset.asset_key) && SAFE_IMAGE_MEDIA_TYPES.has(asset.mime);
 const prefixFor = (input: Input) => `/api/workspaces/${encodeURIComponent(input.workspaceId)}/scenes/${encodeURIComponent(input.sceneId)}/confluence/assets/`;
+// automaticAssetsの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function automaticAssets(input: Input) {
   return (await input.database.prepare(`SELECT a.asset_key,a.slot_key,a.original_filename,a.mime,a.byte_size ${scope}
     WHERE src.workspace_id=?1 AND src.scene_id=?2 AND src.page_id=?3
@@ -55,6 +64,7 @@ export async function loadStoredSceneImageSlots(input: Input) {
     if (!/^[a-f0-9]{32}$/.test(key) || !automaticKeys.has(key)) continue;
     candidates.set(slot, candidates.has(slot) && candidates.get(slot) !== key ? null : key);
   }
+  // candidatesの要素を1つずつ取り出して処理する。
   for (const [slot, key] of candidates) if (key) mapping.set(slot, key);
   // Explicit current-generation assignments always take precedence over automatic snapshots.
   for (const asset of manual.results) if (valid(asset) && /^[a-f0-9]{32}$/.test(asset.slot_key ?? ""))
@@ -69,6 +79,7 @@ export async function loadStoredSceneImageSlots(input: Input) {
 
 /** Prepare source HTML for the same guarded transaction that removes manual images. */
 export async function restoreRemovedManualImageSources(input: Input & { removed: Map<string, string> }) {
+  // 「!input.removed.size」の場合は、ここで結果を返して後続の処理に進まない。
   if (!input.removed.size) return input.syncedHtml;
   const automatic = await automaticAssets(input), prefix = prefixFor(input);
   return input.syncedHtml.replace(/<img\b[^>]*>/gi, tag => {

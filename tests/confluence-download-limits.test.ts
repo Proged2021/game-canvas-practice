@@ -1,3 +1,5 @@
+// 画像の取得容量とリダイレクト時の読み捨てを確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fetchAtlassianAttachmentBinary } from "../lib/confluence-image.ts";
@@ -6,6 +8,7 @@ import { MAX_CONFLUENCE_IMAGE_BYTES } from "../lib/confluence-safe.ts";
 const url = "https://api.atlassian.com/ex/confluence/cloud/wiki/download/attachments/42/image.png";
 const context = { cloudId: "cloud", pageId: "42" };
 const signature = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
+// invokeが呼ばれるとfetchAtlassianAttachmentBinaryへ処理を渡す。
 const invoke = (response: Response) => fetchAtlassianAttachmentBinary(url, "synthetic-token", "image/png",
   (async () => response) as typeof fetch, context);
 

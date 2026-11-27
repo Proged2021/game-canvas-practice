@@ -1,3 +1,5 @@
+// 入力と候補選択を組み合わせた欄に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -15,10 +17,12 @@ import {
 
 const Combobox = ComboboxPrimitive.Root
 
+// 表示する画面の構造を組み立てる。
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxTrigger({
   className,
   children,
@@ -39,6 +43,7 @@ function ComboboxTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
@@ -52,6 +57,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxInput({
   className,
   children,
@@ -89,6 +95,7 @@ function ComboboxInput({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxContent({
   className,
   side = "bottom",
@@ -126,6 +133,7 @@ function ComboboxContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   return (
     <ComboboxPrimitive.List
@@ -139,6 +147,7 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxItem({
   className,
   children,
@@ -166,6 +175,7 @@ function ComboboxItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
   return (
     <ComboboxPrimitive.Group
@@ -176,6 +186,7 @@ function ComboboxGroup({ className, ...props }: ComboboxPrimitive.Group.Props) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxLabel({
   className,
   ...props
@@ -192,12 +203,14 @@ function ComboboxLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
   return (
     <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
@@ -211,6 +224,7 @@ function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxSeparator({
   className,
   ...props
@@ -224,6 +238,7 @@ function ComboboxSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxChips({
   className,
   ...props
@@ -241,6 +256,7 @@ function ComboboxChips({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxChip({
   className,
   children,
@@ -272,6 +288,7 @@ function ComboboxChip({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ComboboxChipsInput({
   className,
   children,
@@ -286,6 +303,7 @@ function ComboboxChipsInput({
   )
 }
 
+// useComboboxAnchorで再描画せずに覚えておく値や参照を用意する。
 function useComboboxAnchor() {
   return React.useRef<HTMLDivElement | null>(null)
 }

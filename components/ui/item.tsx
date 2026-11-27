@@ -1,3 +1,5 @@
+// 一覧内の1項目に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
@@ -5,6 +7,7 @@ import { Slot } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 
+// 表示する画面の構造を組み立てる。
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -16,6 +19,7 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemSeparator({
   className,
   ...props
@@ -51,6 +55,7 @@ const itemVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Item({
   className,
   variant = "default",
@@ -88,6 +93,7 @@ const itemMediaVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function ItemMedia({
   className,
   variant = "default",
@@ -103,6 +109,7 @@ function ItemMedia({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -116,6 +123,7 @@ function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -129,6 +137,7 @@ function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
@@ -143,6 +152,7 @@ function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -153,6 +163,7 @@ function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -166,6 +177,7 @@ function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

@@ -1,3 +1,5 @@
+// コードを確認するESLintのルールと、対象外にする範囲を定義するファイルです。
+
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";

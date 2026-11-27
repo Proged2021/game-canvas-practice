@@ -1,3 +1,5 @@
+// AI STUDIOのタブ・チャット・画像生成と編集・状態表示を管理するファイルです。
+
 const $=id=>document.getElementById(id);
 const NEG={generate:'blurry, low quality, low resolution, artifacts, distorted, watermark, unreadable text',edit:'blurry, low quality, distorted, artifacts, watermark'};
 const ui={server:null,busy:null,file:null,preview:null,history:[],lastReply:'',abort:null,imageJob:null,ws:null,polling:false,first:true,modelsSignature:'',revoked:false,accessStatus:0};
@@ -8,12 +10,14 @@ const nap=ms=>new Promise(r=>setTimeout(r,ms));
 // Stop requests retain the shorter existing limit.
 function modelOperationBudgetMs(model,action='start'){return action==='stop'?450000:(model==='noctq'?2760000:1860000);}
 function note(mode,text,error=false){if(ui.revoked)return;const e=$(mode+'Status');e.textContent=text;e.className='notice'+(error?' error':'');}
+// messageはrole・textを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function message(role,text){if(ui.revoked)return null;const area=$('messages');if(!area.querySelector('.bubble'))area.replaceChildren();const wrap=document.createElement('article');wrap.className='bubble '+role;const label=document.createElement('span');label.className='speaker';label.textContent=role==='user'?'YOU':'AI';const body=document.createElement('div');body.className='content';body.textContent=text;wrap.append(label,body);area.append(wrap);area.scrollTop=area.scrollHeight;return body;}
 function selectTab(tab){if(!['chat','generate','edit'].includes(tab))tab='chat';document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));for(const key of ['chat','generate','edit'])$(key+'Panel').hidden=key!==tab;document.querySelector('.vaultpanel').hidden=ui.revoked||tab==='chat';if(location.hash!=='#'+tab)history.replaceState(null,'','#'+tab);}
 function accessError(){const error=Error('LLLMの利用権限を確認できません。ワークスペースへ戻って確認してください。');error.status=ui.accessStatus||403;error.code='LLLM_ACCESS_REVOKED';return error;}
 function connectionNotice(title,text,terminal=false){
  const panel=$('connectionNotice');panel.hidden=false;const heading=panel.querySelector('h2');if(heading)heading.textContent=title;
  $('connectionMessage').textContent=text;
+ // panel.querySelectorAll('p')の要素を1つずつ取り出して処理する。
  for(const paragraph of panel.querySelectorAll('p'))if(paragraph!==$('connectionMessage')){paragraph.hidden=terminal;paragraph.textContent='接続状態だけを定期的に確認します。この画面から自動でモデルを起動することはありません。';}
  $('retryConnection').textContent=terminal?'ワークスペースへ戻る':'接続状態を確認';
 }
@@ -22,11 +26,14 @@ function clearSensitiveContents(){
  if(ui.preview)URL.revokeObjectURL(ui.preview);ui.preview=null;
  $('editImage').value='';$('editPreview').hidden=true;$('editPreview').removeAttribute('src');$('editUploadLabel').textContent='＋ 編集したい画像を選ぶ（任意）';$('messages').replaceChildren();
  for(const id of ['chatInput','systemPrompt','generatePrompt','generateNegative','editPrompt','editNegative'])$(id).value='';
+ // ['chat','generate','edit']の要素を1つずつ取り出して処理する。
  for(const mode of ['chat','generate','edit']){$(mode+'Status').textContent='';$(mode+'QueueHint').textContent='';}
+ // ['generate','edit']の要素を1つずつ取り出して処理する。
  for(const mode of ['generate','edit']){$(mode+'Progress').hidden=true;$(mode+'Output').removeAttribute('src');$(mode+'Output').hidden=true;$(mode+'Download').removeAttribute('href');$(mode+'Download').hidden=true;$(mode+'EncryptedDownload').removeAttribute('href');$(mode+'UnlockResult').hidden=true;}
  PrivateImages.clear();
 }
 function revokeAccess(detail={}){
+ // 「ui.revoked」の場合は、ここで結果を返して後続の処理に進まない。
  if(ui.revoked)return;ui.revoked=true;ui.accessStatus=detail.status||403;clearInterval(statusTimer);statusTimer=null;
  clearSensitiveContents();ui.server=null;ui.busy=null;$('models').replaceChildren();$('memory').textContent='';$('modelNotice').textContent='';
  void GpuQueue.release().catch(()=>{});GpuQueue.update(null);$('queuePanel').hidden=true;document.querySelector('.vaultpanel').hidden=true;
@@ -37,6 +44,7 @@ function revokeAccess(detail={}){
 window.addEventListener('lllmaccessrevoked',event=>revokeAccess(event.detail));
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>selectTab(b.dataset.tab)));
 window.addEventListener('hashchange',()=>selectTab(location.hash.slice(1)));selectTab(location.hash.slice(1)||'chat');
+// 文字列の前後にある空白を取り除く。
 function controls(){
  const s=ui.revoked?null:ui.server;const other=!!(s?.bootTest?.active||s?.stabilityTest?.active);
  $('sendChat').disabled=!!ui.busy||!s||other||!$('chatInput').value.trim();
@@ -50,7 +58,12 @@ function controls(){
  document.querySelectorAll('#models button').forEach(b=>b.disabled=ui.revoked||!s||!!ui.busy||other);
  if(ui.revoked)for(const mode of ['chat','generate','edit'])$(mode+'QueueHint').textContent='利用権限を確認するまで実行できません。';
 }
+// renderStatusの中で行うこと。
+// ・各要素を変換して新しい配列を作る。
+// ・条件を満たす要素だけを残す。
+// ・JavaScriptの値を送信や保存用のJSON文字列にする。
 function renderStatus(s){
+ // 「ui.revoked」の場合は、ここで結果を返して後続の処理に進まない。
  if(ui.revoked)return;
  GpuQueue.update(s.scheduler);
  ui.server=s;if($('stabilityTestStatus')){const e=$('stabilityTestStatus'),t=s.stabilityTest;e.hidden=!t;e.textContent=t?(t.active?'GPU動作確認中 · '+Math.floor((t.elapsedSeconds||0)/60)+' / 20分 · ':'')+(t.phase||''):'';e.className='notice'+(t?.state==='failed'||t?.state==='interrupted'?' error':'');}const active=s.models.filter(m=>m.running).map(m=>m.name).join(' / ');
@@ -62,8 +75,12 @@ function renderStatus(s){
  if(sig!==ui.modelsSignature){ui.modelsSignature=sig;$('models').replaceChildren();for(const m of s.models){const row=document.createElement('div');row.className='modelrow';const name=document.createElement('span');name.textContent=m.name;const state=document.createElement('small');state.textContent=m.running?'稼働中':'停止中';const b=document.createElement('button');b.className='secondary';b.dataset.model=m.id;b.dataset.action=m.running?'stop':'start';b.textContent=m.running?'停止':'起動';row.append(name,state,b);$('models').append(row);}}
  controls();
 }
+// サーバーにリクエストを送る。
 async function api(url,options={}){if(ui.revoked)throw accessError();const headers={...(options.headers||{})};if(options.method==='POST')headers['X-Control-Token']=ui.server?.actionToken||'';const ticket=GpuQueue.ticket();if(ticket)headers['X-AI-Ticket']=ticket;const r=await fetch(url,{cache:'no-store',...options,headers});if(ui.revoked)throw accessError();let data;try{data=await r.json();}catch{throw Error('PCからの応答を読み取れません。少し待ってもう一度お試しください。');}if(ui.revoked)throw accessError();if(!r.ok){const reason=data.error,error=Error(typeof reason==='string'?reason:reason?.message||'処理に失敗しました。設定を初期値に戻してお試しください。');error.status=r.status;error.code=data.code||'LLLM_HTTP_'+r.status;throw error;}return data;}
 async function freshStatus(){const s=await api('/api/status');renderStatus(s);return s;}
+// ensureModelの中で行うこと。
+// ・JavaScriptの値を送信や保存用のJSON文字列にする。
+// ・条件に合う最初の要素を探す。
 async function ensureModel(id,mode){
  const deadline=Date.now()+modelOperationBudgetMs(id);let requestId=null;
  while(Date.now()<deadline){const s=await freshStatus();if(!s.job&&(id==='noctq'?s.imageRunning:s.current===id))return;
@@ -112,11 +129,17 @@ async function imageHistory(){
  if(['failed','expired'].includes(result.state)){await imageFailure(result.error||'画像処理に失敗しました。');return;}
  if(result.state==='completed'){ui.imageJob=null;ui.ws?.close();try{const shown=await PrivateImages.show(result.file,job.mode);note(job.mode,shown?'できました。画像は2分間表示されます。残したい場合は「画像を保存」を押してください。':'画像の準備ができました。結果の「この画像を開く」から表示できます。');await PrivateImages.archive();}catch(e){note(job.mode,e.message,true);}finally{await GpuQueue.release(true);ui.busy=null;$(job.mode+'Progress').hidden=true;controls();}}
 }
+// runImageの中で行うこと。
+// ・文字列の前後にある空白を取り除く。
+// ・実行するSQLを準備する。
 async function runImage(mode){
+ // 文字列の前後にある空白を取り除く。得られた値をpromptに入れる。
  const prompt=$(mode+'Prompt').value.trim();if(!prompt||ui.busy||ui.revoked)return;const operation=mode==='edit'&&ui.file?'edit':'generate';ui.busy=mode;controls();const progress=$(mode+'Progress');progress.hidden=false;progress.removeAttribute('value');
+ // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
  try{
   note(mode,'受付後は順番が来ると自動で始まります。');await GpuQueue.acquire('noctq');await PrivateImages.prepare();await ensureModel('noctq',mode);note(mode,operation==='edit'?'参照画像を一時メモリへ送信しています…':'画像を表示する準備をしています…');
   socketConnect();const result=await PrivateImages.submit(operation,{prompt,negative:$(mode+'Negative').value,resolution:Number($(mode+'Resolution').value),ratio:mode==='generate'?Number($('generateRatio').value):1,steps:Number($(mode+'Steps').value),cfg:Number($(mode+'Cfg').value),file:operation==='edit'?ui.file:null,clientId});
+  // 「ui.revoked」の場合は、ここで結果を返して後続の処理に進まない。
   if(ui.revoked)return;
   ui.imageJob={id:result.id,promptId:result.promptId,mode,operation};note(mode,(operation==='edit'?'編集':'画像生成')+'を開始しました。結果は暗号化し、メモリだけで受け渡します。');
  }catch(e){ui.imageJob=null;await GpuQueue.release();ui.busy=null;progress.hidden=true;note(mode,e.message,!e.queueCancelled);ui.ws?.close();controls();}

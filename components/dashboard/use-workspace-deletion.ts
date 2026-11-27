@@ -1,17 +1,25 @@
+// ワークスペース削除の確認・送信・完了後の表示を管理するファイルです。
+
 "use client";
 
 import { useRef, useState, type MouseEvent } from "react";
 import type { WorkspaceSummary } from "@/lib/db";
 
+// useWorkspaceDeletionで画面で使う値と、その値を更新する関数を用意する。
 export function useWorkspaceDeletion({ visibleItems, query, removeWorkspace }: {
   visibleItems: WorkspaceSummary[];
   query: string;
   removeWorkspace(slug: string): void;
 }) {
+  // deleteTargetが現在の状態、setDeleteTargetがその更新をReactへ知らせる関数。
   const [deleteTarget, setDeleteTarget] = useState<WorkspaceSummary | null>(null);
+  // deleteConfirmationが現在の状態、setDeleteConfirmationがその更新をReactへ知らせる関数。
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  // deleteErrorが現在の状態、setDeleteErrorがその更新をReactへ知らせる関数。
   const [deleteError, setDeleteError] = useState("");
+  // deletingが現在の状態、setDeletingがその更新をReactへ知らせる関数。
   const [deleting, setDeleting] = useState(false);
+  // noticeが現在の状態、setNoticeがその更新をReactへ知らせる関数。
   const [notice, setNotice] = useState("");
   const workspaceLinkRefs = useRef(new Map<string, HTMLAnchorElement>());
 
@@ -69,4 +77,5 @@ export function useWorkspaceDeletion({ visibleItems, query, removeWorkspace }: {
     workspaceLinkRefs, openDeleteDialog, onOpenChange, deleteWorkspace };
 }
 
+// WorkspaceDeletionControllerは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type WorkspaceDeletionController = ReturnType<typeof useWorkspaceDeletion>;

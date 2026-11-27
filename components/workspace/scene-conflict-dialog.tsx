@@ -1,3 +1,5 @@
+// 場面メモの保存が競合したとき、手元とサーバーの内容を確認するファイルです。
+
 "use client";
 
 import { Copy } from "lucide-react";
@@ -7,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { copyTextWithFallback } from "@/lib/clipboard";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function SceneConflictDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     conflictOpen,

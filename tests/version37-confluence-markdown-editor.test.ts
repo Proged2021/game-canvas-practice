@@ -1,9 +1,12 @@
+// 本文入力中のフォーカスと、キーボード操作を確認するテストを定義するファイルです。
+
 import { readWorkspaceFeature, readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("左ローカル編集は本物のcontrolled textareaへ切り替わる", async () => {

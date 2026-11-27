@@ -1,8 +1,13 @@
+// 場面のConfluence本文・画像位置を返し、場面とConfluenceの関連解除を扱うファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { loadStoredSceneImageSlots } from "@/lib/confluence-stored-image-slots";
 import { rewriteLocalHtmlImageSources, rewriteLocalMarkdownImageSources } from "@/lib/local-image-links";
 
+// sceneInWorkspaceの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 async function sceneInWorkspace(sceneId: string, workspaceId: string) {
   return db()
     .prepare("SELECT id FROM scenes WHERE id=?1 AND workspace_id=?2 AND deleted_at IS NULL")
@@ -10,12 +15,18 @@ async function sceneInWorkspace(sceneId: string, workspaceId: string) {
     .first<{ id: string }>();
 }
 
+// GETの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・SQLの指定位置へ値を渡す。
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string; sceneId: string }> },
 ) {
   const { slug, sceneId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!(await sceneInWorkspace(sceneId, auth.membership.workspace_id)))
     return Response.json({ error: "場面が見つかりません" }, { status: 404 });
@@ -31,6 +42,7 @@ export async function GET(
       WHERE src.scene_id=?1 AND src.workspace_id=?2`)
     .bind(sceneId, auth.membership.workspace_id)
     .first();
+  // 「!source」の場合は、ここで結果を返して後続の処理に進まない。
   if (!source) return Response.json({ source: null, slots: [] }, { headers: { "cache-control": "no-store" } });
   const typed = source as { page_id: string; synced_html: string; local_html: string | null; local_markdown: string | null; local_revision: number; scene_markdown: string };
   const slots = await loadStoredSceneImageSlots({
@@ -58,12 +70,18 @@ export async function GET(
   }, { headers: { "cache-control": "no-store" } });
 }
 
+// DELETEの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・複数のデータベース操作をまとめて実行する。
 export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ slug: string; sceneId: string }> },
 ) {
   const { slug, sceneId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!(await sceneInWorkspace(sceneId, auth.membership.workspace_id)))
     return Response.json({ error: "場面が見つかりません" }, { status: 404 });

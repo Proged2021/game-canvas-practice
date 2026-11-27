@@ -1,3 +1,5 @@
+// 画像参照の重複整理と、取得候補の選択を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -13,8 +15,10 @@ import {
 
 const png = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
+// 各要素を変換して新しい配列を作る。
 function representations() {
   const names = Array.from({ length: 5 }, (_, index) => `image-${index}.png`);
   return [
@@ -33,6 +37,7 @@ function representations() {
   ];
 }
 
+// successFetcherはobservationsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function successFetcher(observations: Array<{ url: string; auth: boolean }> = []) {
   return async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);

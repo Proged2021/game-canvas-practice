@@ -1,9 +1,12 @@
+// 会話などの吹き出しに使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function BubbleGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -41,6 +44,7 @@ const bubbleVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Bubble({
   variant = "default",
   align = "start",
@@ -61,6 +65,7 @@ function Bubble({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function BubbleContent({
   asChild = false,
   className,
@@ -102,6 +107,7 @@ const bubbleReactionsVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function BubbleReactions({
   side = "bottom",
   align = "end",

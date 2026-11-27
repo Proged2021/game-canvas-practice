@@ -1,3 +1,5 @@
+// 添付画像の取得経路と形式の互換性を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { fetchConfluenceImageSnapshots } from "../lib/confluence-snapshot.ts";
@@ -5,6 +7,7 @@ const png = Uint8Array.from([137,80,78,71,13,10,26,10]);
 const jpeg = Uint8Array.from([255,216,255,224,0,16,74,70,73,70]);
 const base = {cloudId:"cloud",cloudUrl:"https://tenant.atlassian.net",pageId:"42",token:"synthetic-token",
   representations:[[{filename:"image.png",normalizedFilename:"image.png",attachmentId:"123"}]]};
+// fetcherはbinary・callsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function fetcher(binary:(url:URL,init?:RequestInit)=>Response, calls:URL[]=[]) {
   return (async (input:string|URL|Request,init?:RequestInit)=>{
     const url=new URL(String(input));calls.push(url);

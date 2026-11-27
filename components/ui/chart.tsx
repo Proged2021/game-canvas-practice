@@ -1,3 +1,5 @@
+// データのグラフと説明に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -12,8 +14,10 @@ const THEMES = {
 } as const
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const
+// TooltipNameTypeは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type TooltipNameType = number | string
 
+// ChartConfigは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type ChartConfig = Record<
   string,
   {
@@ -25,6 +29,7 @@ export type ChartConfig = Record<
   )
 >
 
+// ChartContextPropsで扱う項目を定義する。主な項目はconfig。
 type ChartContextProps = {
   config: ChartConfig
 }
@@ -34,6 +39,7 @@ const ChartContext = React.createContext<ChartContextProps | null>(null)
 function useChart() {
   const context = React.useContext(ChartContext)
 
+  // 「!context」の場合は、処理を続けずにエラーを出す。
   if (!context) {
     throw new Error("useChart must be used within a <ChartContainer />")
   }
@@ -41,6 +47,7 @@ function useChart() {
   return context
 }
 
+// 表示する画面の構造を組み立てる。
 function ChartContainer({
   id,
   className,
@@ -83,11 +90,16 @@ function ChartContainer({
   )
 }
 
+// ChartStyleの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・表示する画面の構造を組み立てる。
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
+  // 条件を満たす要素だけを残す。得られた値をcolorConfigに入れる。
   const colorConfig = Object.entries(config).filter(
     ([, config]) => config.theme ?? config.color
   )
 
+  // 「!colorConfig.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!colorConfig.length) {
     return null
   }
@@ -119,6 +131,9 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip
 
+// ChartTooltipContentの中で行うこと。
+// ・依存する値が変わるまで計算結果を使い回す。
+// ・表示する画面の構造を組み立てる。
 function ChartTooltipContent({
   active,
   payload,
@@ -149,6 +164,7 @@ function ChartTooltipContent({
   >) {
   const { config } = useChart()
 
+  // 依存する値が変わるまで計算結果を使い回す。得られた値をtooltipLabelに入れる。
   const tooltipLabel = React.useMemo(() => {
     if (hideLabel || !payload?.length) {
       return null
@@ -185,6 +201,7 @@ function ChartTooltipContent({
     labelKey,
   ])
 
+  // 「!active || !payload?.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!active || !payload?.length) {
     return null
   }
@@ -275,6 +292,7 @@ function ChartTooltipContent({
 
 const ChartLegend = RechartsPrimitive.Legend
 
+// 表示する画面の構造を組み立てる。
 function ChartLegendContent({
   className,
   hideIcon = false,
@@ -287,6 +305,7 @@ function ChartLegendContent({
 } & RechartsPrimitive.DefaultLegendContentProps) {
   const { config } = useChart()
 
+  // 「!payload?.length」の場合は、ここで結果を返して後続の処理に進まない。
   if (!payload?.length) {
     return null
   }
@@ -336,6 +355,7 @@ function getPayloadConfigFromPayload(
   payload: unknown,
   key: string
 ) {
+  // 「typeof payload !== "object" || payload === null」の場合は、ここで結果を返して後続の処理に進まない。
   if (typeof payload !== "object" || payload === null) {
     return undefined
   }

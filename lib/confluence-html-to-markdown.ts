@@ -1,4 +1,8 @@
+// ConfluenceのHTML本文を、編集用のMarkdownへ変換するファイルです。
+
+// 各要素を変換して新しい配列を作る。
 export function confluenceHtmlToMarkdown(html: string) {
+  // 「typeof DOMParser === "undefined"」の場合は、ここで結果を返して後続の処理に進まない。
   if (typeof DOMParser === "undefined") return "";
   const document = new DOMParser().parseFromString(html, "text/html");
   const render = (node: Node): string => {

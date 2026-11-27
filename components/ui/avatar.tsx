@@ -1,3 +1,5 @@
+// 利用者などの画像や代わりの表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,6 +7,7 @@ import { Avatar as AvatarPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Avatar({
   className,
   size = "default",
@@ -25,6 +28,7 @@ function Avatar({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AvatarImage({
   className,
   ...props
@@ -38,6 +42,7 @@ function AvatarImage({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AvatarFallback({
   className,
   ...props
@@ -54,6 +59,7 @@ function AvatarFallback({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -70,6 +76,7 @@ function AvatarBadge({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -83,6 +90,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AvatarGroupCount({
   className,
   ...props

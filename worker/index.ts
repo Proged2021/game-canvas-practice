@@ -1,3 +1,5 @@
+// Cloudflareで要求を受け取り、保守画面・画像処理・アプリ本体へ振り分けるファイルです。
+
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
@@ -5,6 +7,7 @@ import { PLOTLINE_RUNTIME_VERSION } from "../lib/runtime-version";
 import { siteMaintenanceResponse } from "../lib/site-maintenance";
 import { applicationResponseHeaders } from "../lib/http-response-security";
 
+// Envで扱う項目を定義する。主な項目はSITE_MAINTENANCE・ASSETS・DB・IMAGES。SITE_MAINTENANCEは省略できる。
 interface Env {
   SITE_MAINTENANCE?: string;
   ASSETS: Fetcher;
@@ -18,6 +21,7 @@ interface Env {
   };
 }
 
+// ExecutionContextで扱う項目を定義する。主な項目はwaitUntil・passThroughOnException。
 interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
   passThroughOnException(): void;

@@ -1,17 +1,31 @@
+// 参加中のワークスペース一覧を返し、新しいワークスペースを作成するファイルです。
+
 import { db, listWorkspaces } from "@/lib/db";
 import { requireApiUser } from "@/lib/auth";
 import { validateWorkspaceCreation } from "@/lib/creation-validation";
 
+// GETの中で行うこと。
+// ・APIを呼ぶ利用者のログインを確認する。
+// ・呼び出し元へ返すJSON応答を作る。
 export async function GET() {
+  // APIを呼ぶ利用者のログインを確認する。得られた値をauthに入れる。
   const auth = await requireApiUser();
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   return Response.json({ workspaces: await listWorkspaces(auth.user.accountKey) });
 }
 
+// POSTの中で行うこと。
+// ・APIを呼ぶ利用者のログインを確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・複数のデータベース操作をまとめて実行する。
 export async function POST(request: Request) {
+  // APIを呼ぶ利用者のログインを確認する。得られた値をauthに入れる。
   const auth = await requireApiUser();
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   let body: { name?: string; slug?: string };
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     body = await request.json();
   } catch {
@@ -21,10 +35,12 @@ export async function POST(request: Request) {
     );
   }
   const validation = validateWorkspaceCreation(body);
+  // 「"error" in validation」の場合は、ここで結果を返して後続の処理に進まない。
   if ("error" in validation)
     return Response.json({ error: validation.error }, { status: 400 });
   const { name, slug } = validation.value;
   const id = crypto.randomUUID();
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     await db().batch([
       db()

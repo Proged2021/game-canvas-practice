@@ -1,3 +1,5 @@
+// 候補を開いて選ぶ選択欄に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,24 +8,28 @@ import { Select as SelectPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectTrigger({
   className,
   size = "default",
@@ -50,6 +56,7 @@ function SelectTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectContent({
   className,
   children,
@@ -87,6 +94,7 @@ function SelectContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectLabel({
   className,
   ...props
@@ -100,6 +108,7 @@ function SelectLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectItem({
   className,
   children,
@@ -127,6 +136,7 @@ function SelectItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectSeparator({
   className,
   ...props
@@ -140,6 +150,7 @@ function SelectSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectScrollUpButton({
   className,
   ...props
@@ -158,6 +169,7 @@ function SelectScrollUpButton({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SelectScrollDownButton({
   className,
   ...props

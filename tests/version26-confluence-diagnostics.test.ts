@@ -1,3 +1,5 @@
+// 接続先と画像取得の失敗理由の診断を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -13,6 +15,7 @@ const cloudId = "cloud-1";
 const cloudUrl = "https://tenant.atlassian.net";
 const pageId = "19791960";
 
+// MockOptionsで扱う項目を定義する。主な項目はresourcesStatus・matchingCloud・pageStatus・listStatus。
 type MockOptions = {
   resourcesStatus?: number;
   matchingCloud?: boolean;
@@ -28,10 +31,12 @@ type MockOptions = {
   thumbnailSuccess?: boolean;
 };
 
+// 呼び出し元へ返すJSON応答を作る。
 function json(body: unknown, status = 200) {
   return Response.json(body, { status });
 }
 
+// capabilityFetcherはoptionsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function capabilityFetcher(options: MockOptions = {}) {
   return (async (input: string | URL | Request) => {
     const url = String(input);
@@ -177,11 +182,13 @@ test("画像配信先401は5件を1つのCDN原因へ集約し、token失効に�
 });
 
 test("再接続文は実際の401/403だけに表示する", () => {
+  // [401, 403]の要素を1つずつ取り出して処理する。
   for (const status of [401, 403]) {
     const diagnostic = classifyAtlassianStatus("attachment_list", status)!;
     assert.equal(diagnosticNeedsReconnect(diagnostic), true);
     assert.match(diagnosticNextAction(diagnostic), /再接続/);
   }
+  // [404, 429, 500]の要素を1つずつ取り出して処理する。
   for (const status of [404, 429, 500]) {
     const diagnostic = classifyAtlassianStatus("attachment_list", status)!;
     assert.equal(diagnosticNeedsReconnect(diagnostic), false);
@@ -191,6 +198,7 @@ test("再接続文は実際の401/403だけに表示する", () => {
 
 test("安全診断にはURL・token・attachment ID・filenameを含めない", async () => {
   const result = await runConfluenceCapabilityDiagnostic({ cloudId, cloudUrl, pageId, token: "secret-token", fetcher: capabilityFetcher({ listStatus: 403 }) });
+  // JavaScriptの値を送信や保存用のJSON文字列にする。得られた値をserializedに入れる。
   const serialized = JSON.stringify(!result.ok && result.diagnostic);
   assert.doesNotMatch(serialized, /secret-token|atlassian\.net|19791960|att-1|image\.png/);
 });

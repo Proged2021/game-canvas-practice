@@ -1,3 +1,5 @@
+// 区切りを動かして領域サイズを変える表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import { GripVerticalIcon } from "lucide-react"
@@ -5,6 +7,7 @@ import * as ResizablePrimitive from "react-resizable-panels"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function ResizablePanelGroup({
   className,
   ...props
@@ -21,10 +24,12 @@ function ResizablePanelGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ResizablePanel({ ...props }: ResizablePrimitive.PanelProps) {
   return <ResizablePrimitive.Panel data-slot="resizable-panel" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function ResizableHandle({
   withHandle,
   className,

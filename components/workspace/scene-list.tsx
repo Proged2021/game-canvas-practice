@@ -1,3 +1,5 @@
+// 場面の選択・検索・追加・並べ替え・復元の入口を表示するファイルです。
+
 "use client";
 
 import { GripVertical, Plus, Search, X } from "lucide-react";
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function SceneList({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     data,

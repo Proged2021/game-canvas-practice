@@ -1,3 +1,5 @@
+// ストーリー本文が競合したときに、比較・コピー・採用の選択肢を表示するファイルです。
+
 "use client";
 
 import { Copy } from "lucide-react";
@@ -8,6 +10,7 @@ import { copyTextWithFallback } from "@/lib/clipboard";
 import { confluenceHtmlToMarkdown } from '@/lib/confluence-html-to-markdown';
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function LocalStoryConflictDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     localStoryDraft,

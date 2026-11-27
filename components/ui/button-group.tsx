@@ -1,3 +1,5 @@
+// 関連するボタンのまとまりに使う共通部品を用意するファイルです。
+
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
 
@@ -21,6 +23,7 @@ const buttonGroupVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function ButtonGroup({
   className,
   orientation,
@@ -37,6 +40,7 @@ function ButtonGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ButtonGroupText({
   className,
   asChild = false,
@@ -57,6 +61,7 @@ function ButtonGroupText({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function ButtonGroupSeparator({
   className,
   orientation = "vertical",

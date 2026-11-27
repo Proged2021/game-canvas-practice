@@ -1,9 +1,12 @@
+// 自作拡張の名前・URLなどを登録または変更するフォームを表示するファイルです。
+
 import { AlertCircle, Folder, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionFormDialog({ manager }: { manager: ExtensionManager }) {
   const {
     formOpen, saving, setFormOpen, editId, workspaceName, saveCustom, formId, draft, setDraft,

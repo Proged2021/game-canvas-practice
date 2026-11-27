@@ -1,8 +1,11 @@
+// ワークスペースのカードと、読み込み・失敗・空の一覧の案内を表示するファイルです。
+
 import type { MouseEvent, RefObject } from "react";
 import { AlertCircle, BookOpen, ChevronRight, Copy, Plus, RefreshCw, Search, Trash2, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceSummary } from "@/lib/db";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceList({ items, visibleItems, loading, loadError, reload, showCreateDialog,
   openCopyDialog, openDeleteDialog, clearSearch, workspaceLinkRefs }: {
   items: WorkspaceSummary[]; visibleItems: WorkspaceSummary[]; loading: boolean; loadError: string;

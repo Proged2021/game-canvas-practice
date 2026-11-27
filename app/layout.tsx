@@ -1,3 +1,5 @@
+// 各ページに共通するHTMLの外枠と、サイト名などの基本情報を用意するファイルです。
+
 import type { Metadata } from "next";
 import "./globals.css";
 import "katex/dist/katex.min.css";
@@ -11,6 +13,7 @@ export const metadata: Metadata = {
   },
 };
 
+// 表示する画面の構造を組み立てる。
 export default function RootLayout({
   children,
 }: Readonly<{

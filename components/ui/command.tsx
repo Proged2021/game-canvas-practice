@@ -1,3 +1,5 @@
+// 検索して項目を選ぶコマンド一覧に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -13,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+// 表示する画面の構造を組み立てる。
 function Command({
   className,
   ...props
@@ -29,6 +32,7 @@ function Command({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandDialog({
   title = "Command Palette",
   description = "Search for a command to run...",
@@ -60,6 +64,7 @@ function CommandDialog({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandInput({
   className,
   ...props
@@ -82,6 +87,7 @@ function CommandInput({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandList({
   className,
   ...props
@@ -98,6 +104,7 @@ function CommandList({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandEmpty({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
@@ -110,6 +117,7 @@ function CommandEmpty({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandGroup({
   className,
   ...props
@@ -126,6 +134,7 @@ function CommandGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandSeparator({
   className,
   ...props
@@ -139,6 +148,7 @@ function CommandSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandItem({
   className,
   ...props
@@ -155,6 +165,7 @@ function CommandItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CommandShortcut({
   className,
   ...props

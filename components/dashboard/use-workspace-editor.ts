@@ -1,13 +1,21 @@
+// ワークスペースの作成と複製の入力・送信・結果を管理するファイルです。
+
 "use client";
 
 import { useRef, useState, type FormEvent, type MouseEvent } from "react";
 import type { WorkspaceSummary } from "@/lib/db";
 
+// useWorkspaceEditorで画面で使う値と、その値を更新する関数を用意する。
 export function useWorkspaceEditor() {
+  // nameが現在の状態、setNameがその更新をReactへ知らせる関数。
   const [name, setName] = useState("");
+  // slugが現在の状態、setSlugがその更新をReactへ知らせる関数。
   const [slug, setSlug] = useState("");
+  // creatingが現在の状態、setCreatingがその更新をReactへ知らせる関数。
   const [creating, setCreating] = useState(false);
+  // openが現在の状態、setOpenがその更新をReactへ知らせる関数。
   const [open, setOpen] = useState(false);
+  // errorが現在の状態、setErrorがその更新をReactへ知らせる関数。
   const [error, setError] = useState("");
   const [copyTarget, setCopyTarget] = useState<WorkspaceSummary | null>(null);
   const copyRequestId = useRef("");
@@ -65,4 +73,5 @@ export function useWorkspaceEditor() {
   return { name, setName, slug, setSlug, creating, open, setOpen, error, copyTarget, showCreateDialog, openCopyDialog, createWorkspace };
 }
 
+// WorkspaceEditorControllerは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type WorkspaceEditorController = ReturnType<typeof useWorkspaceEditor>;

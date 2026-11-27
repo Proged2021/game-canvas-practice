@@ -1,3 +1,5 @@
+// ワークスペースのConfluence添付画像を、権限確認付きで取得して返すファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { accessToken, getConnection } from "@/lib/confluence";
 import { fetchAtlassianAttachmentBinary } from "@/lib/confluence-image";
@@ -6,6 +8,7 @@ import { db } from "@/lib/db";
 
 const safeId = (value: string) => /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
+// 呼び出し元へ返すJSON応答を作る。
 function imageError(message: string, status: number) {
   return Response.json({ error: message }, {
     status,
@@ -13,12 +16,18 @@ function imageError(message: string, status: number) {
   });
 }
 
+// GETの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string; pageId: string; attachmentId: string }> },
 ) {
   const { slug, pageId, attachmentId } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!/^\d{1,30}$/.test(pageId) || !safeId(attachmentId)) return imageError("画像IDが正しくありません。", 400);
 
@@ -26,15 +35,18 @@ export async function GET(
     WHERE workspace_id=?1 AND page_id=?2 AND attachment_id=?3`)
     .bind(auth.membership.workspace_id, pageId, attachmentId)
     .first<{ media_type: string; file_size: number; download_path: string }>();
+  // 「!mapping」の場合は、ここで結果を返して後続の処理に進まない。
   if (!mapping) return imageError("このページに関連付いた画像ではありません。", 404);
   if (!SAFE_IMAGE_MEDIA_TYPES.has(mapping.media_type) || mapping.file_size > MAX_CONFLUENCE_IMAGE_BYTES)
     return imageError("安全に表示できない画像形式またはサイズです。", 415);
 
   const connection = await getConnection(auth.membership.workspace_id);
   if (!connection?.cloud_id || !connection.access_token_ciphertext) return imageError("Confluenceが未接続です。", 409);
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const token = await accessToken(connection);
     const metadataUrl = `https://api.atlassian.com/ex/confluence/${connection.cloud_id}/wiki/api/v2/attachments/${encodeURIComponent(attachmentId)}`;
+    // サーバーにリクエストを送る。得られた値をmetadataResponseに入れる。
     const metadataResponse = await fetch(metadataUrl, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
     if (metadataResponse.status === 401 || metadataResponse.status === 403)
       return imageError("画像の追加権限が必要です。Atlassianへ再接続してください。", 403);

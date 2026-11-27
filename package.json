@@ -16,8 +16,10 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@better-auth/drizzle-adapter": "1.7.28",
     "@hookform/resolvers": "^5.7.1",
     "@shadcn/react": "^0.3.0",
+    "better-auth": "1.7.28",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "^1.1.1",
@@ -55,9 +57,11 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@types/sanitize-html": "^2.16.0",
+    "@vercel/og": "file:vendor/vercel-og",
     "@vitejs/plugin-react": "6.0.2",
     "@vitejs/plugin-rsc": "0.5.38",
     "drizzle-kit": "0.31.10",
+    "esbuild": "0.28.2",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.2",
     "react-server-dom-webpack": "19.2.9",
@@ -66,9 +70,7 @@
     "typescript": "5.9.3",
     "vinext": "0.0.50",
     "vite": "8.1.6",
-    "wrangler": "4.155.0",
-    "esbuild": "0.28.2",
-    "@vercel/og": "file:vendor/vercel-og"
+    "wrangler": "4.155.0"
   },
   "type": "module",
   "displayName": "ゲーム企画書ワークスペース",

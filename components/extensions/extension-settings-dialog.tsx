@@ -1,9 +1,12 @@
+// 選んだ拡張機能の設定と利用状態を表示するファイルです。
+
 import { Pause, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { displayName, groupName } from "./display";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionSettingsDialog({ manager }: { manager: ExtensionManager }) {
   const { selectedSettings, saving, setSettings, workspaceName, openForm, loading, ask } = manager;
 

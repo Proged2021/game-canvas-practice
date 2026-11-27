@@ -1,3 +1,5 @@
+// モデル起動待ちと停止待ちの時間上限を確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,6 +23,7 @@ test('automatic startup remains bounded when the controller never becomes ready'
  await assert.rejects(context.run('noctq','generate'),/モデルの準備に時間/);assert.equal(reads,1);
 });
 
+// manualOperationはactionを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function manualOperation(action){
  let handler,now=0,reads=0,calls=0;const released=[],notice={textContent:''},ui={busy:null,revoked:false,server:null};
  const context=vm.createContext({Date:{now:()=>now},ui,controls:()=>{},refresh:async()=>{},

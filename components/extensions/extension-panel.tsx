@@ -1,9 +1,12 @@
+// 拡張機能管理の見出し・分類・一覧をまとめて表示するファイルです。
+
 import { AlertCircle, CheckCircle2, Loader2, Puzzle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { tabs } from "./display";
 import { ExtensionList } from "./extension-list";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionPanel({ manager }: { manager: ExtensionManager }) {
   const {
     loading, saving, workspaceName, manage, error, notice, launchError, provisionError,

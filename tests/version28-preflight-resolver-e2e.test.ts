@@ -1,3 +1,5 @@
+// 事前診断から画像保存までの連携を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,8 +10,10 @@ import { fetchConfluenceImageSnapshots } from "../lib/confluence-snapshot.ts";
 const PNG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const pageId = "19791960";
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
+// fullItemはindex・incompleteを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function fullItem(index: number, incomplete = false) {
   return {
     id: `att-${index}`,

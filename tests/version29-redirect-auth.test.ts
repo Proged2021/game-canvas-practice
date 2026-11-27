@@ -1,3 +1,5 @@
+// 画像の転送先へ渡す認証情報と、失敗時の扱いを確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,8 +11,10 @@ import { fetchConfluenceImageSnapshots } from "../lib/confluence-snapshot.ts";
 const PNG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const pageId = "19791960";
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
+// refsはcountを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function refs(count = 5) {
   return [Array.from({ length: count }, (_, index) => ({
     filename: `image-${index}.png`,
@@ -19,6 +23,7 @@ function refs(count = 5) {
   }))];
 }
 
+// listはcountを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function list(count = 5) {
   return Array.from({ length: count }, (_, index) => ({
     id: `att-${index}`,

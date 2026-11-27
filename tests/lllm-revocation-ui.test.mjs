@@ -1,3 +1,5 @@
+// 利用権限取消時の画面・一時鍵・中継要求の片付けを確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -9,11 +11,13 @@ const sources = Object.fromEntries(await Promise.all(['relay', 'studio', 'vault'
 const publicKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 const settle = async () => { for (let index = 0; index < 8; index++) await new Promise(resolve => setImmediate(resolve)); };
 
+// イベントが起きたときに実行する処理を登録する。
 function relayHarness(handler, { token = 'a'.repeat(64) } = {}) {
   const window = new EventTarget(), events = [], calls = [];
   let metaRemoved = false;
   const navigations = [];
   window.fetch = async (url, options = {}) => { calls.push({ url, options }); return handler(url, options); };
+  // イベントが起きたときに実行する処理を登録する。
   window.addEventListener('lllmaccessrevoked', event => events.push(event.detail));
   const context = vm.createContext({ window, document: { querySelector: selector => selector.includes('lllm-session')
     ? token ? { content: token, remove() { metaRemoved = true; } } : null : { content: 'demo' } },
@@ -30,6 +34,7 @@ test('launch capability leaves the DOM and address, and reaches both base reads 
   await assert.rejects(harness.window.fetch('/api/status'), error => error.status === 503);
   assert.equal(harness.metaRemoved(), true);
   assert.deepEqual(harness.navigations, ['/apps/lllm/demo#chat']);
+  // harness.callsの要素を1つずつ取り出して処理する。
   for (const call of harness.calls) {
     assert.equal(call.options.headers['X-Lllm-Session'], 'a'.repeat(64));
     assert.equal(call.options.cache, 'no-store');
@@ -118,6 +123,7 @@ for (const status of [401, 403]) {
   });
 }
 
+// 各要素を変換して新しい配列を作る。
 function uiHarness({ studio = true, fetcher } = {}) {
   const nodes = new Map(), timers = new Map(), revokedUrls = [], calls = [], navigations = [], clicks = [];
   let timerId = 0, urlId = 0;
@@ -144,6 +150,7 @@ function uiHarness({ studio = true, fetcher } = {}) {
   node('machineStatus').parentElement = node('machineWrapper');
   node('connectionNotice').append(new Node('', 'h2'), node('connectionMessage'), new Node('', 'p'));
   node('connectionMessage').tagName = 'P';
+  // 各要素を変換して新しい配列を作る。得られた値をtabsに入れる。
   const tabs = ['chat', 'generate', 'edit'].map(name => { const tab = new Node('', 'button'); tab.dataset.tab = name; return tab; });
   const inputs = ['chatInput', 'systemPrompt', 'generatePrompt', 'generateNegative', 'editPrompt', 'editNegative', 'editImage', 'newChat'].map(node);
   const window = new EventTarget();

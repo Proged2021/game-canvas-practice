@@ -1,3 +1,5 @@
+// 画像の取り込み、部分的な失敗、再試行、権限変更を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -25,12 +27,17 @@ const directory = new URL("../drizzle/", import.meta.url);
 const migrations = await Promise.all((await readdir(directory)).filter(file => file.endsWith(".sql")).sort()
   .map(file => readFile(new URL(file, directory), "utf8")));
 
+// fixtureの中で行うこと。
+// ・準備したデータベース操作を実行する。
+// ・各要素を変換して新しい配列を作る。
 function fixture() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const convert = (value: any) => value instanceof ArrayBuffer ? new Uint8Array(value) : value;
   const run = (sql: string, ...values: any[]) => sqlite.prepare(sql).run(...values.map(convert));
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,'demo','デモ','account:alice')", W);
   run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,'alice','owner')", W);
   run("INSERT INTO scenes (id,workspace_id,title,markdown,revision,updated_by,confluence_page_url) VALUES (?,?,'場面',?,7,'account:alice',?)",
@@ -232,6 +239,7 @@ test("one downloaded image can be placed at two original positions despite the m
   const second = mappings.find(row => row.slot_key === secondSlot)!;
   assert.ok(first && second);
   assert.notEqual(first.asset_key, second.asset_key);
+  // [first, second]の要素を1つずつ取り出して処理する。
   for (const row of [first, second]) {
     assert.equal(row.sha256, hash(LARGE_PNG));
     const chunks = f.sqlite.prepare("SELECT data FROM scene_confluence_asset_chunks WHERE asset_key=? ORDER BY chunk_index").all(row.asset_key);
@@ -263,6 +271,7 @@ test("importing another missing image preserves repeated existing automatic-imag
   const mappings = f.activeMappings();
   assert.equal(mappings.length, 4);
   assert.equal(new Set(mappings.map(row => row.asset_key)).size, 4);
+  // [NEW_SLOT, secondSlot]の要素を1つずつ取り出して処理する。
   for (const slot of [NEW_SLOT, secondSlot]) {
     const mapped = mappings.find(row => row.slot_key === slot)!;
     assert.ok(mapped);
@@ -295,6 +304,7 @@ test("page retrieval follows a canonical redirect within the same Confluence API
   const result = await f.invoke();
   assert.equal(result.saved, 2);
   assert.equal(result.failed, 0);
+  // 条件を満たす要素だけを残す。得られた値をfollowedに入れる。
   const followed = f.remote.calls.filter(call => new URL(call.url).searchParams.has("canonical"));
   assert.deepEqual(followed.map(call => new URL(call.url).searchParams.get("body-format")).sort(), ["atlas_doc_format", "export_view", "storage", "view"]);
   assert.ok(followed.every(call => {
@@ -373,12 +383,14 @@ const route = await import("data:text/javascript;base64," + Buffer.from(bundle.o
 const ORIGIN = "https://game-canvas.app";
 const SOURCE_W = "10000000-0000-4000-8000-000000000002";
 const FOREIGN_W = "10000000-0000-4000-8000-000000000003";
+// routeFixtureはtを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function routeFixture(t: {after(callback: () => void): void}) {
   const f = fixture(); t.after(() => f.sqlite.close());
   f.run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,'minamomura','水無墓村','account:alice')", SOURCE_W);
   f.run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,'foreign','他人の接続','account:mallory')", FOREIGN_W);
   f.run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,'alice','owner')", SOURCE_W);
   f.run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,'mallory','owner')", FOREIGN_W);
+  // [W, SOURCE_W, FOREIGN_W]の要素を1つずつ取り出して処理する。
   for (const id of [W, SOURCE_W, FOREIGN_W]) f.run(`INSERT INTO confluence_connections
     (workspace_id,cloud_id,cloud_url,access_token_ciphertext,refresh_token_ciphertext) VALUES (?,'cloud','https://tenant.atlassian.net','private-access','private-refresh')`, id);
   routeState.user = "alice"; routeState.sqlite = f.sqlite; routeState.database = f.database;
@@ -386,6 +398,7 @@ function routeFixture(t: {after(callback: () => void): void}) {
   return f;
 }
 const context = () => ({params: Promise.resolve({slug: "demo"})});
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 function request(body: unknown = {sceneId: SCENE, connectionSlug: "demo"}) {
   return new Request(`${ORIGIN}/api/workspaces/demo/confluence/images/import`, {method: "POST", headers: {
     origin: ORIGIN, "sec-fetch-site": "same-origin", "content-type": "application/json", "x-plotline-csrf": "import-confluence-images",
@@ -397,6 +410,7 @@ test("import route lists only connections the current owner may use without expo
   const response = await route.GET(new Request(`${ORIGIN}/api/workspaces/demo/confluence/images/import`), context());
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control") ?? "", /no-store/);
+  // JSONとして応答を読み書きする。得られた値をbodyに入れる。
   const body = await response.json();
   assert.deepEqual(body.connections.map((row: any) => row.slug), ["demo", "minamomura"]);
   assert.equal(body.connections[0].current, true);

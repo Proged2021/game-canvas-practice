@@ -1,3 +1,5 @@
+// ワークスペース内で使う自分の表示名を編集する画面を表示するファイルです。
+
 "use client";
 
 import { AlertCircle, Users } from "lucide-react";
@@ -6,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceProfileDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     data,

@@ -1,3 +1,5 @@
+// 利用者別ページやAPI、拡張ファイルの応答ヘッダーを確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applicationResponseHeaders } from "../lib/http-response-security.ts";
@@ -41,6 +43,7 @@ test("HTML, JSON, React server content and cookie responses stay private even th
     { "content-type": "text/x-component" },
     { "set-cookie": "opaque=value; HttpOnly" },
   ];
+  // variantsの要素を1つずつ取り出して処理する。
   for (const initial of variants) {
     const headers = applicationResponseHeaders("/w%2Fmain", { "cache-control": "public", ...initial });
     assert.match(headers.get("cache-control")!, /private, no-store/);

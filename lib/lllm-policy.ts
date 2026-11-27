@@ -1,3 +1,5 @@
+// AI STUDIO中継で使う上限・識別子の検証・応答の基本設定をまとめるファイルです。
+
 export const LLLM_WORKSPACE_ID = "0279e5f9-6122-4fb9-90ff-b9073a9fc7c1";
 export const CHUNK_SIZE = 180_000;
 export const MAX_PARTS = 360;
@@ -10,13 +12,17 @@ export const privateHeaders = {
   pragma: "no-cache", expires: "0", "referrer-policy": "no-referrer",
   "x-content-type-options": "nosniff", "x-frame-options": "DENY",
 };
+// 呼び出し元へ返すJSON応答を作る。
 export const relayJson = (body: unknown, status = 200) => Response.json(body, { status, headers: privateHeaders });
 
+// JSON文字列をJavaScriptの値へ戻す。
 export async function boundedRelayBody(request: Request) {
   const reader = request.body?.getReader();
+  // 「!reader」の場合は、処理を続けずにエラーを出す。
   if (!reader) throw new Error("Missing body");
   const decoder = new TextDecoder();
   let length = 0, text = "";
+  // 処理の成否にかかわらず、最後にfinallyの処理が動く。
   try {
     for (;;) {
       const { value, done } = await reader.read();

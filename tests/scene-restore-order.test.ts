@@ -1,3 +1,5 @@
+// 場面復元時の並び順と、繰り返し復元した場合の扱いを確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -7,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const W = "restore-workspace", OTHER = "other-workspace", TARGET = "deleted-scene", ORIGIN = "https://game-canvas.example";
+// RestoredSceneBodyで扱う項目を定義する。主な項目はok・positions・scene。
 type RestoredSceneBody = {
   ok: true;
   positions: Array<{ id: string; position: number }>;
@@ -46,16 +49,20 @@ const bundle = await build({
 const compiled = { exports: {} as { POST: (request: Request, context: unknown) => Promise<Response> } };
 new Function("require", "module", "exports", bundle.outputFiles[0].text)(createRequire(import.meta.url), compiled, compiled.exports);
 
+// 準備したデータベース操作を実行する。
 function fixture(t: { after(callback: () => void): void }, { collision = true, expiresAt = new Date(Date.now() + 3600_000).toISOString() } = {}) {
   const sqlite = new DatabaseSync(":memory:");
   t.after(() => sqlite.close());
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const run = (sql: string, ...values: SQLInputValue[]) => sqlite.prepare(sql).run(...values);
+  // [[W, "demo"], [OTHER, "other"]]の要素を1つずつ取り出して処理する。
   for (const [id, slug] of [[W, "demo"], [OTHER, "other"]]) {
     run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,?,?,'account:owner')", id, slug, slug);
     run("INSERT INTO account_memberships (workspace_id,account_key,role,display_name) VALUES (?,'owner','owner','所有者')", id);
   }
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO account_memberships (workspace_id,account_key,role,display_name) VALUES (?,'editor','editor','編集者'),(?,'viewer','viewer','閲覧者')", W, W);
   const add = (id: string, workspace: string, position: number, deleted = false) => run(`INSERT INTO scenes
     (id,workspace_id,title,markdown,position,revision,updated_by,deleted_at,delete_expires_at,deleted_by_account_key)
@@ -106,6 +113,7 @@ test("restoring into an occupied position shifts later active scenes and returns
   const f = fixture(t), foreignBefore = f.sqlite.prepare("SELECT * FROM scenes WHERE workspace_id=? ORDER BY id").all(OTHER);
   const response = await f.restore();
   assert.equal(response.status, 200);assert.match(response.headers.get("cache-control")!, /no-store/);
+  // JSONとして応答を読み書きする。得られた値をbodyに入れる。
   const body = await response.json<RestoredSceneBody>();
   const expected = [{ id: "before", position: 0 }, { id: TARGET, position: 1 }, { id: "next", position: 2 }, { id: "last", position: 3 }];
   assert.deepEqual(body.positions, expected);assert.deepEqual(f.positions(), expected);
@@ -119,6 +127,7 @@ test("restoring into an occupied position shifts later active scenes and returns
 test("restoring into a free position preserves all existing positions", async (t) => {
   const f = fixture(t, { collision: false }), old = f.positions();
   const response = await f.restore();assert.equal(response.status, 200);
+  // JSONとして応答を読み書きする。得られた値をbodyに入れる。
   const body = await response.json<RestoredSceneBody>();
   assert.deepEqual(body.positions.filter((row: { id: string }) => row.id !== TARGET), old);
   assert.deepEqual(body.positions, f.positions());assert.equal(body.positions.length, 4);

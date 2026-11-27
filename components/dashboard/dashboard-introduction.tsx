@@ -1,9 +1,13 @@
+// 利用案内を表示し、詳しい説明を開閉できるようにするファイルです。
+
 "use client";
 
 import { useState } from "react";
 import { ChevronDown, CircleHelp } from "lucide-react";
 
+// 表示する画面の構造を組み立てる。
 export function DashboardIntroduction({ hasWorkspaces, initiallyExpanded }: { hasWorkspaces: boolean; initiallyExpanded: boolean }) {
+  // introOpenが現在の状態、setIntroOpenがその更新をReactへ知らせる関数。
   const [introOpen, setIntroOpen] = useState(initiallyExpanded);
 
   return <section className="mb-6 grid gap-3" aria-label="ワークスペースのはじめ方">

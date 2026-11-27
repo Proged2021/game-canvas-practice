@@ -1,3 +1,5 @@
+// 短い補足説明に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,6 +7,7 @@ import { Tooltip as TooltipPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function TooltipProvider({
   delayDuration = 0,
   ...props
@@ -18,18 +21,21 @@ function TooltipProvider({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function Tooltip({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Root>) {
   return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function TooltipTrigger({
   ...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
   return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function TooltipContent({
   className,
   sideOffset = 0,

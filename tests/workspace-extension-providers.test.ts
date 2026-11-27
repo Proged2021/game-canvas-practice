@@ -1,3 +1,5 @@
+// 拡張の提供元と、所有者による明示的な引き継ぎを確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
@@ -13,9 +15,12 @@ const directory = new URL("../drizzle/", import.meta.url);
 const migrations = await Promise.all((await readdir(directory)).filter(name => name.endsWith(".sql")).sort()
   .map(async name => ({ name, sql: await readFile(new URL(name, directory), "utf8") })));
 const providerMigration = migrations.find(migration => migration.name === "0017_workspace_extension_providers.sql")!.sql;
+// Statementで扱う項目を定義する。主な項目はbind・first・all・run。
 type Statement = { bind(...values: SQLInputValue[]): Statement; first(): Promise<Record<string, unknown> | null>;
   all(): Promise<{ results: Record<string, unknown>[] }>; run(): Promise<{ success: boolean; meta: { changes: number } }> };
+// Contextで扱う項目を定義する。主な項目はparams。
 type Context = { params: Promise<{ slug: string }> };
+// Routesで扱う項目を定義する。主な項目はextensions・provisioning・scope・deletion。
 type Routes = {
   extensions: Record<"GET" | "PUT", (request: Request, context: Context) => Promise<Response>>;
   provisioning: { POST(request: Request, context: Context): Promise<Response> };
@@ -23,9 +28,11 @@ type Routes = {
   deletion: { deleteWorkspaceGraph(workspace: { id: string; slug: string; name: string }): Promise<void> };
 };
 
+// 準備したデータベース操作を実行する。
 async function fixture(t: { after(callback: () => void): void }) {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration.sql);
   const run = (sql: string, ...values: SQLInputValue[]) => sqlite.prepare(sql).run(...values);
   for (const [id, slug, owner] of [[SOURCE, "minamomura", "owner"], [DEMO, "demo", "owner"],
@@ -33,6 +40,7 @@ async function fixture(t: { after(callback: () => void): void }) {
     run("INSERT INTO workspaces(id,slug,name,owner_email) VALUES (?,?,?,?)", id, slug, slug, `account:${owner}`);
     run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,?,'owner')", id, owner);
   }
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO account_memberships(workspace_id,account_key,role) VALUES (?,'viewer','viewer'),(?,'viewer','viewer'),(?,'demo-only','viewer')", SOURCE, DEMO, DEMO);
   run("INSERT INTO workspace_extensions(workspace_id,extension_id,enabled) VALUES (?,'lllm',1)", SOURCE);
   const provide = (workspaceId: string, sourceWorkspaceId = SOURCE, extensionId = "lllm") =>
@@ -96,9 +104,12 @@ async function fixture(t: { after(callback: () => void): void }) {
 
 test("provider migration is schema-only and preserves legacy registrations without automatically enrolling any workspace", () => {
   const sqlite = new DatabaseSync(":memory:");
+  // 処理の成否にかかわらず、最後にfinallyの処理が動く。
   try {
     sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE workspaces(id TEXT PRIMARY KEY); CREATE TABLE workspace_extensions(workspace_id TEXT,extension_id TEXT,enabled INTEGER);");
+    // [SOURCE, DEMO, OTHER]の要素を1つずつ取り出して処理する。
     for (const id of [SOURCE, DEMO, OTHER]) sqlite.prepare("INSERT INTO workspaces VALUES (?)").run(id);
+    // 準備したデータベース操作を実行する。
     sqlite.prepare("INSERT INTO workspace_extensions VALUES (?,'lllm',1),(?,'lllm',0),(?,'another-tool',1)").run(SOURCE, DEMO, OTHER);
     sqlite.exec(providerMigration);
     const rows = sqlite.prepare("SELECT workspace_id,extension_id,source_workspace_id FROM workspace_extension_providers ORDER BY workspace_id").all();
@@ -117,6 +128,7 @@ test("only a dual owner sees the legacy handover notice; ordinary listing never 
   let body = await f.catalog("demo");
   assert.equal(body.lllmProvisioningRequired, true); assert.deepEqual(body.extensions, []);
   assert.equal((await f.catalog("other")).lllmProvisioningRequired, false);
+  // ["viewer", "demo-only"]の要素を1つずつ取り出して処理する。
   for (const actor of ["viewer", "demo-only"]) {
     f.state.actor = actor; body = await f.catalog("demo");
     assert.equal(body.lllmProvisioningRequired, false); assert.deepEqual(body.extensions, []);
@@ -134,6 +146,7 @@ test("explicit legacy handover is scoped, idempotent and preserves paused state 
   f.run("INSERT INTO workspace_extensions VALUES (?,'lllm',0)", DEMO);
   const memberships = f.sqlite.prepare("SELECT * FROM account_memberships ORDER BY workspace_id,account_key").all();
   const responses = await Promise.all([f.provision("demo"), f.provision("demo")]);
+  // responsesの要素を1つずつ取り出して処理する。
   for (const response of responses) {
     assert.equal(response.status, 200); assert.deepEqual(await response.json(), { ok: true, provided: true });
     assert.match(response.headers.get("cache-control") ?? "", /private.*no-store/);
@@ -203,6 +216,7 @@ test("another workspace with the same owner cannot list or install AI STUDIO wit
 
 test("explicit provision preserves original and demo access, but each caller still needs original membership", async t => {
   const f = await fixture(t);
+  // [SOURCE, DEMO]の要素を1つずつ取り出して処理する。
   for (const workspaceId of [SOURCE, DEMO]) {
     assert.equal(await f.routes.scope.lllmWorkspaceProvided(workspaceId), true);
     assert.equal(await f.routes.scope.lllmWorkspaceAvailable(workspaceId), true);

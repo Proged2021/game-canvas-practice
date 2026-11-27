@@ -1,3 +1,5 @@
+// ConfluenceのURL・HTML・認証先の検証を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { atlassianError, buildAtlassianAuthorizeUrl, parseConfluencePage, sanitizeConfluenceHtml } from "../lib/confluence-safe.ts";

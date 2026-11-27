@@ -1,3 +1,5 @@
+// 場面ごとの本文と添付画像の参照を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -5,6 +7,7 @@ import test from "node:test";
 import { fetchAtlassianAttachmentBinary } from "../lib/confluence-image.ts";
 import { sanitizeConfluenceHtmlWithAttachments } from "../lib/confluence-safe.ts";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) =>
   readFile(new URL(`../${path}`, import.meta.url), "utf8");
 

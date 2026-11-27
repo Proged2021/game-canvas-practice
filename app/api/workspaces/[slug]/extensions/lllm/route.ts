@@ -1,3 +1,5 @@
+// ブラウザー側のAI STUDIOから、中継ジョブの作成・送信・結果取得を受け付けるファイルです。
+
 import { env } from "cloudflare:workers";
 import { db } from "@/lib/db";
 import { lllmAccess } from "@/lib/lllm-relay";
@@ -7,6 +9,7 @@ import { validateSameOriginJson } from "@/lib/request-security";
 import { browserNotFound, lllmBrowserSessionGuard, verifyLllmBrowserSession } from "@/lib/lllm-browser-authorization";
 import { lllmChunkCapacityGuard } from "@/lib/lllm-capacity";
 
+// Contextで扱う項目を定義する。主な項目はparams。
 type Context = { params: Promise<{ slug: string }> };
 // Recheck membership in the same SQL statement that reads or changes a job.
 // An earlier HTTP authorization result must not outlive a membership removal.
@@ -16,17 +19,25 @@ const memberGuard = `?3 IN (${LLLM_MEMBER_ACCOUNTS_SQL}) AND ?2 IN (${LLLM_WORKS
 const sessionGuard = lllmBrowserSessionGuard("?2", "?3", "?4", "?7");
 const jobSessionGuard = "EXISTS (SELECT 1 FROM lllm_browser_job_sessions s WHERE s.job_id=?1 AND s.session_hash=?7)";
 const userJob = `FROM lllm_bridge_jobs j WHERE j.id=?1 AND j.workspace_id=?2 AND j.account_key=?3 AND j.expires_at>?4 AND ${memberGuard} AND ${sessionGuard} AND ${jobSessionGuard}`;
+// GETの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function GET(request: Request, { params }: Context) {
   const auth = await lllmAccess((await params).slug);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   const session = await verifyLllmBrowserSession(request, auth.membership.workspace_id, auth.user.accountKey);
+  // 「!session」の場合は、ここで結果を返して後続の処理に進まない。
   if (!session) return browserNotFound();
   const query = new URL(request.url).searchParams;
+  // 「!query.has("id")」の場合は、ここで結果を返して後続の処理に進まない。
   if (!query.has("id")) return relayJson({ publicKey: env.LLLM_PUBLIC_KEY });
   const id = query.get("id");
+  // 「!validJobId(id)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!validJobId(id)) return relayJson({ error: "受付が見つかりません" }, 404);
   const job = await db().prepare(`SELECT j.state,j.response_parts ${userJob}`)
     .bind(id, auth.membership.workspace_id, auth.user.accountKey, Date.now(), null, null, session.hash).first<{ state: string; response_parts: number }>();
+  // 「!job」の場合は、ここで結果を返して後続の処理に進まない。
   if (!job) return relayJson({ error: "受付が見つからないか、有効期限が切れました" }, 404);
   if (query.has("part")) {
     const part = Number(query.get("part"));
@@ -40,11 +51,18 @@ export async function GET(request: Request, { params }: Context) {
   return relayJson(job);
 }
 
+// POSTの中で行うこと。
+// ・複数のデータベース操作をまとめて実行する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function POST(request: Request, { params }: Context) {
+  // 「!validateSameOriginJson(request, "lllm-relay")」の場合は、ここで結果を返して後続の処理に進まない。
   if (!validateSameOriginJson(request, "lllm-relay")) return relayJson({ error: "安全確認に失敗しました" }, 403);
   const auth = await lllmAccess((await params).slug);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   const session = await verifyLllmBrowserSession(request, auth.membership.workspace_id, auth.user.accountKey);
+  // 「!session」の場合は、ここで結果を返して後続の処理に進まない。
   if (!session) return browserNotFound();
   let b; try { b = await boundedRelayBody(request); } catch { return relayJson({ error: "通信形式またはサイズが不正です" }, 400); }
   if (b?.action === "closeSession") {
@@ -60,6 +78,7 @@ export async function POST(request: Request, { params }: Context) {
     ]);
     return relayJson({ ok: true });
   }
+  // 「!validJobId(b?.id)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!validJobId(b?.id)) return relayJson({ error: "受付が不正です" }, 400);
   if (b.action === "create") {
     if (!Number.isInteger(b.parts) || b.parts < 1 || b.parts > MAX_PARTS) return relayJson({ error: "通信サイズが不正です" }, 400);
@@ -81,6 +100,7 @@ export async function POST(request: Request, { params }: Context) {
   }
   const job = await db().prepare(`SELECT j.state,j.request_parts ${userJob}`)
     .bind(b.id, auth.membership.workspace_id, auth.user.accountKey, Date.now(), null, null, session.hash).first<{ state: string; request_parts: number }>();
+  // 「!job」の場合は、ここで結果を返して後続の処理に進まない。
   if (!job) return relayJson({ error: "受付が見つかりません" }, 404);
   if (b.action === "delete") {
     const removed = await db().batch([

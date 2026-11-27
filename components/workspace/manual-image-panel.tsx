@@ -1,9 +1,12 @@
+// 画像を手動で追加するときの選択・割り当て・送信状態を表示するファイルです。
+
 "use client";
 
 import { ClipboardPaste, Image as ImageIcon, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function ManualImagePanel({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     error,
@@ -20,6 +23,7 @@ export function ManualImagePanel({ workspace }: { workspace: WorkspaceViewModel 
     handleManualPaste,
     status,
   } = workspace;
+  // 「!active」の場合は、ここで結果を返して後続の処理に進まない。
   if (!active) return null;
   return (
     <section

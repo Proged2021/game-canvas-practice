@@ -1,3 +1,5 @@
+// 短い通知を重ねて表示する入口に使う共通部品を用意するファイルです。
+
 "use client"
 
 import {
@@ -10,6 +12,7 @@ import {
 import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+// 表示する画面の構造を組み立てる。
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
 

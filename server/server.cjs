@@ -1,3 +1,5 @@
+// PC側の制御用HTTP窓口を作り、モデル状態・順番待ち・処理要求を振り分けるファイルです。
+
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,21 +24,31 @@ let privateImages;
 let bootTest;
 let stabilityTest;
 let scheduler;
+// 文字やデータの表記を比較できる形にそろえる。
 const queueBypass=req=>normalize(req.socket.remoteAddress)==='127.0.0.1'&&(bootTest?.isActive()||stabilityTest?.admits(req));
 function log(message) { console.log(new Date().toISOString()+' '+message); }
+// normalizeはipを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function normalize(ip) { return (ip || '').replace(/^::ffff:/,''); }
+// 文字やデータの表記を比較できる形にそろえる。
 function admitted(req) {
   const host = (req.headers.host || '').toLowerCase().split(':')[0];
   return workspaceRequests.has(req) || (peers.has(normalize(req.socket.remoteAddress)) && hosts.has(host));
 }
+// ownOriginはreqを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function ownOrigin(req) { return !req.headers.origin || req.headers.origin === 'http://' + req.headers.host; }
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 function json(res, code, data) {
   res.writeHead(code, {'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
   res.end(JSON.stringify(data));
 }
+// サーバーにリクエストを送る。
 async function getJson(url) {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try { const r = await fetch(url,{headers:url.startsWith('http://127.0.0.1:8188/')?privateImages?.backendHeaders():undefined,signal:AbortSignal.timeout(1800)}); return r.ok ? await r.json() : null; } catch { return null; }
 }
+// inspectの中で行うこと。
+// ・条件に合う最初の要素を探す。
+// ・各要素を変換して新しい配列を作る。
 async function inspect() {
   const [health, list, image, queue] = await Promise.all([
     getJson('http://127.0.0.1:8080/health'), getJson('http://127.0.0.1:8080/v1/models'),
@@ -49,11 +61,14 @@ async function inspect() {
     memory:{freeGiB:Math.round(os.freemem()/1073741824*10)/10,totalGiB:Math.round(os.totalmem()/1073741824)},
     meshIp:cfg.meshIp, meshName:cfg.meshName, dashboardPort:cfg.dashboardPort, chatPort:cfg.chatPort, imagePort:cfg.imagePort};
 }
+// statusはforceを受け取り、returnに書いた結果を呼び出し元へ渡す。
 async function status(force=false) {
+  // 「!force && cached && Date.now()-cachedAt<1500」の場合は、ここで結果を返して後続の処理に進まない。
   if (!force && cached && Date.now()-cachedAt<1500) return cached;
   if (!pendingStatus) pendingStatus=inspect().then(s=>{cached=s;cachedAt=Date.now();return s;}).finally(()=>pendingStatus=null);
   return pendingStatus;
 }
+// runScriptはfile・flagを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function runScript(file, flag) {
   return new Promise((resolve,reject)=>{
     const child=spawn(ps,['-NoLogo','-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',file,flag],{windowsHide:true,stdio:['ignore','pipe','pipe']});
@@ -65,16 +80,23 @@ function runScript(file, flag) {
     child.on('exit',code=>{clearTimeout(timer);child.stdout.destroy();child.stderr.destroy();code===0?resolve():reject(new Error(output.trim() || '起動・停止に失敗しました。'));});
   });
 }
+// 条件に合う最初の要素を探す。
 async function action(verb,id) {
+  // 「job」の場合は、ここで結果を返して後続の処理に進まない。
   if (job) return {code:409,error:'別の操作を実行中です。完了までお待ちください。'};
+  // 条件に合う最初の要素を探す。得られた値をmodelに入れる。
   const model=models.find(m=>m.id===id);
+  // 「!model || !['start','stop'].includes(verb)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!model || !['start','stop'].includes(verb)) return {code:400,error:'登録されていない操作です。'};
   const before=await status(true);
+  // 「job」の場合は、ここで結果を返して後続の処理に進まない。
   if (job) return {code:409,error:'別の操作を実行中です。'};
   const conflict=studio?.actionConflict(verb,id,before);
+  // 「conflict」の場合は、ここで結果を返して後続の処理に進まない。
   if(conflict)return {code:409,error:conflict};
   if(privateImages?.busy()&&((verb==='stop'&&id==='noctq')||(verb==='start'&&id!=='noctq')))return {code:409,error:'保護された画像処理が完了するまでお待ちください。'};
   const active=before.models.find(m=>m.id===id)?.running;
+  // 「(verb==='start' && active) || (verb==='stop' && !active)」の場合は、ここで結果を返して後続の処理に進まない。
   if ((verb==='start' && active) || (verb==='stop' && !active)) return {code:200,message:active?'すでに起動しています。':'すでに停止しています。'};
   if (verb==='start' && id!=='noctq' && (before.queueRunning || before.queuePending)) return {code:409,error:'画像生成中です。生成が完了してから切り替えてください。'};
   const thisJob={id:crypto.randomUUID(),modelId:id,verb,label:model.name+'を'+(verb==='start'?'起動':'停止')+'中',startedAt:new Date().toISOString()};
@@ -94,10 +116,13 @@ async function action(verb,id) {
   })();
   return {code:202,message:thisJob.label,job:thisJob};
 }
+// JSON文字列をJavaScriptの値へ戻す。
 async function readBody(req) {
   let data=''; for await (const b of req) {data+=b;if(data.length>4096) throw new Error('リクエストが大きすぎます。');} return JSON.parse(data);
 }
+// 文字やデータの表記を比較できる形にそろえる。
 async function dashboard(req,res) {
+  // 「!admitted(req)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!admitted(req)) return json(res,403,{error:'この端末からの接続は許可されていません。'});
   res.setHeader('X-Frame-Options','DENY');
   res.setHeader('Referrer-Policy','no-referrer');
@@ -106,13 +131,16 @@ async function dashboard(req,res) {
   if(req.method==='POST'&&stabilityTest?.isActive()&&['/api/action','/api/chat','/api/chat/session','/api/private/jobs','/api/private/reference','/api/tools/adrenalin'].includes(requestedPath)&&!stabilityTest.admits(req))return json(res,423,{error:'20分間のGPU動作確認中です。完了までお待ちください。'});
   if(req.method==='GET'&&requestedPath==='/api/boot-test')return json(res,200,bootTest?.publicStatus()||{state:'not-scheduled'});
   if(req.method==='POST'&&bootTest?.isActive()&&normalize(req.socket.remoteAddress)!=='127.0.0.1'&&['/api/action','/api/chat','/api/private/jobs','/api/private/reference'].includes(requestedPath))return json(res,423,{error:'再起動後の動作確認中です。完了までお待ちください。'});
+  // 「await scheduler?.handle(req,res)」の場合は、ここで結果を返して後続の処理に進まない。
   if(await scheduler?.handle(req,res))return;
   if(req.method==='POST'&&!queueBypass(req)&&['/api/action','/api/chat/session','/api/chat','/api/private/reference','/api/private/jobs'].includes(requestedPath)){
     if(!ownOrigin(req)||req.headers['x-control-token']!==token)return json(res,403,{error:'ページを再読み込みしてください。'});
     const expected=requestedPath.startsWith('/api/private/')?'noctq':undefined;
     if(!await scheduler.guard(req,res,expected))return;
   }
+  // 「await privateImages.handle(req,res)」の場合は、ここで結果を返して後続の処理に進まない。
   if(await privateImages.handle(req,res))return;
+  // 「await studio.handle(req,res)」の場合は、ここで結果を返して後続の処理に進まない。
   if(await studio.handle(req,res))return;
   const url=new URL(req.url,'http://localhost');
   if (req.method==='GET' && url.pathname==='/') {
@@ -140,6 +168,7 @@ async function dashboard(req,res) {
   return json(res,404,{error:'見つかりません。'});
 }
 const hop=new Set(['connection','keep-alive','proxy-authenticate','proxy-authorization','te','trailer','transfer-encoding','upgrade']);
+// headersForはreq・upstreamPortを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function headersFor(req,upstreamPort) {
   const h={}; for(const [key,val] of Object.entries(req.headers)) if(!hop.has(key)) h[key]=val;
   h.host='127.0.0.1:'+upstreamPort;
@@ -147,6 +176,7 @@ function headersFor(req,upstreamPort) {
   delete h['x-forwarded-for']; delete h.forwarded;
   return h;
 }
+// makeProxyはportを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function makeProxy(port) {
   const server=http.createServer((req,res)=>{
     if(!admitted(req)||!ownOrigin(req)) return json(res,403,{error:'接続が許可されていません。'});

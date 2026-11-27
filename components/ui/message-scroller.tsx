@@ -1,3 +1,5 @@
+// メッセージのスクロール表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -12,12 +14,14 @@ import { ArrowDownIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
+// 表示する画面の構造を組み立てる。
 function MessageScrollerProvider(
   props: React.ComponentProps<typeof MessageScrollerPrimitive.Provider>
 ) {
   return <MessageScrollerPrimitive.Provider {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageScroller({
   className,
   ...props
@@ -34,6 +38,7 @@ function MessageScroller({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageScrollerViewport({
   className,
   ...props
@@ -50,6 +55,7 @@ function MessageScrollerViewport({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageScrollerContent({
   className,
   ...props
@@ -63,6 +69,7 @@ function MessageScrollerContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageScrollerItem({
   className,
   scrollAnchor = false,
@@ -81,6 +88,7 @@ function MessageScrollerItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageScrollerButton({
   direction = "end",
   className,

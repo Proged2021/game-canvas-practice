@@ -1,9 +1,12 @@
+// 招待URL、参加申請、所有者による承認を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { hashInviteToken, randomToken } from "../lib/secure-invites.ts";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("invite tokens carry 256 bits and only their SHA-256 hash is persisted", async () => {
@@ -81,5 +84,6 @@ test("all workspace content APIs use the common membership boundary", async () =
     "app/api/workspaces/[slug]/confluence/start/route.ts",
     "app/api/workspaces/[slug]/confluence/sync/route.ts",
   ];
+  // await Promise.all(paths.map(read))の要素を1つずつ取り出して処理する。
   for (const source of await Promise.all(paths.map(read))) assert.match(source, /authorizeWorkspace/);
 });

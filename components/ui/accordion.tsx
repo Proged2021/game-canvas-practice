@@ -1,3 +1,5 @@
+// 複数の説明項目を開閉するアコーディオンに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,12 +8,14 @@ import { Accordion as AccordionPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Accordion({
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function AccordionItem({
   className,
   ...props
@@ -25,6 +29,7 @@ function AccordionItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AccordionTrigger({
   className,
   children,
@@ -47,6 +52,7 @@ function AccordionTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AccordionContent({
   className,
   children,

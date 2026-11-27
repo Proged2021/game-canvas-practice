@@ -1,3 +1,5 @@
+// Confluenceの接続状態を、日本語の表示文に対応付けるファイルです。
+
 import type { ConfluenceStatus } from './types';
 
 export const CONFLUENCE_STATUS_LABELS: Record<ConfluenceStatus["state"], string> = {

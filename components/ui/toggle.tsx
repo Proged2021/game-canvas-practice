@@ -1,3 +1,5 @@
+// 押された状態を切り替えるボタンに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -28,6 +30,7 @@ const toggleVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Toggle({
   className,
   variant,

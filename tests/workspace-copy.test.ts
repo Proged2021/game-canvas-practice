@@ -1,3 +1,5 @@
+// 本文・場面・画像を含む独立した複製と、途中失敗の扱いを確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -24,11 +26,14 @@ const migrations = await Promise.all((await readdir(migrationDirectory))
   .filter((file) => file.endsWith(".sql")).sort()
   .map((file) => readFile(new URL(file, migrationDirectory), "utf8")));
 
+// 準備したデータベース操作を実行する。
 function fixture() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON");
+  // migrationsの要素を1つずつ取り出して処理する。
   for (const migration of migrations) sqlite.exec(migration);
   const run = (sql: string, ...values: any[]) => sqlite.prepare(sql).run(...values);
+  // 準備したデータベース操作を実行する。
   run("INSERT INTO workspaces (id,slug,name,owner_email) VALUES (?,?,?,?)", W, source.slug, "水無墓村", "account:alice");
   run("INSERT INTO account_memberships (workspace_id,account_key,role,display_name) VALUES (?,?,'owner',?)", W, "alice", "テスト所有者");
   run("INSERT INTO account_memberships (workspace_id,account_key,role) VALUES (?,?,'viewer')", W, "bob");
@@ -296,6 +301,7 @@ test("missing images in a hidden snapshot become placeholders without changing t
   const local = f.sqlite.prepare("SELECT html,markdown FROM scene_confluence_local_edits WHERE scene_id=?").get(scene.id)!;
   assert.equal(local.markdown, visibleMarkdown);
   assert.match(String(scene.markdown), /!\[missing\.png\]\(\s*(?:<\s*>)?\s*\)/);
+  // [storedSource.synced_html, local.html]の要素を1つずつ取り出して処理する。
   for (const content of [storedSource.synced_html, local.html]) {
     assert.ok(String(content).includes("confluence-image-unavailable"));
     assert.ok(String(content).includes(`data-confluence-slot="${missingSlot}"`));
@@ -353,6 +359,7 @@ function resetRoute() {
   routeState.user = "alice"; routeState.role = "owner";
   routeState.authorizations.length = 0; routeState.copies.length = 0;
 }
+// JavaScriptの値を送信や保存用のJSON文字列にする。
 function copyRequest(body: unknown = { name: "水無墓村デモ用", requestId: randomUUID() }) {
   return new Request(`${routeOrigin}/api/workspaces/${source.slug}/copy`, {
     method: "POST", headers: {
@@ -399,6 +406,7 @@ test("copy route creates for the authenticated account and ignores caller-suppli
   assert.equal(response.status, 201);
   assert.match(response.headers.get("cache-control") ?? "", /no-store/);
   assert.deepEqual(routeState.copies, [{ source, account: "alice", name: "水無墓村デモ用", id }]);
+  // JSONとして応答を読み書きする。得られた値をbodyに入れる。
   const body = await response.json();
   assert.equal(body.workspace.id, id);
   assert.equal(body.workspace.role, "owner");

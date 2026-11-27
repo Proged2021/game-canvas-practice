@@ -1,3 +1,5 @@
+// AI処理の順番待ち・利用順・再試行と、待機中の画面表示を管理するファイルです。
+
 window.GpuQueue=(()=>{
  let api,clientId,own=null,globalState=null,cancelled=false,timer=null,renewing=false,revision=0;
  const $=id=>document.getElementById(id),names={gemma:'Gemma 4',qwen:'Qwen 3.8',qwen25:'Qwen2.5',noctq:'画像AI'};

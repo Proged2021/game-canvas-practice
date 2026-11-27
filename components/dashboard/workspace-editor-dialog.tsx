@@ -1,9 +1,12 @@
+// 作成または複製に必要な入力欄と確認ボタンを表示するファイルです。
+
 import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import type { WorkspaceEditorController } from "./use-workspace-editor";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceEditorDialog({ controller }: { controller: WorkspaceEditorController }) {
   const { open, setOpen, copyTarget, name, setName, slug, setSlug, error, creating, createWorkspace } = controller;
 

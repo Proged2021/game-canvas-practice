@@ -1,8 +1,11 @@
+// Confluenceの添付ファイル情報を複数ページにわたって集めるファイルです。
+
 import type { ConfluenceAttachmentDescriptor } from "./confluence-safe.ts";
 
 const MAX_ATTACHMENT_PAGES = 20;
 const PAGE_LIMIT = 100;
 
+// RawAttachmentで扱う項目を定義する。主な項目はid・title・fileName・filename。
 export type RawAttachment = {
   id?: string | number;
   title?: string;
@@ -16,11 +19,13 @@ export type RawAttachment = {
   _links?: { download?: string; next?: string };
 };
 
+// AttachmentPageで扱う項目を定義する。主な項目はresults・_links。results・_linksは省略できる。
 type AttachmentPage = {
   results?: RawAttachment[];
   _links?: { next?: string };
 };
 
+// normalizeAttachmentはitem・pageIdを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function normalizeAttachment(item: RawAttachment, pageId: string) {
   const id = item.id == null ? "" : String(item.id);
   const mediaType = typeof item.mediaType === "string" ? item.mediaType.toLowerCase() : "";
@@ -41,6 +46,7 @@ export function normalizeAttachment(item: RawAttachment, pageId: string) {
   } satisfies ConfluenceAttachmentDescriptor;
 }
 
+// attachmentNeedsSupplementはitemを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function attachmentNeedsSupplement(item: ConfluenceAttachmentDescriptor) {
   return !item.title
     || !item.mediaType
@@ -48,6 +54,7 @@ export function attachmentNeedsSupplement(item: ConfluenceAttachmentDescriptor) 
     || !item.downloadLink;
 }
 
+// fetchAttachmentMetadataはcloudId・pageId・attachmentIdを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function fetchAttachmentMetadata(
   cloudId: string,
   pageId: string,
@@ -57,8 +64,10 @@ export async function fetchAttachmentMetadata(
 ) {
   const url = `https://api.atlassian.com/ex/confluence/${encodeURIComponent(cloudId)}/wiki/api/v2/attachments/${encodeURIComponent(attachmentId)}`;
   const response = await fetcher(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+  // 「response.status === 401 || response.status === 403」の場合は、ここで結果を返して後続の処理に進まない。
   if (response.status === 401 || response.status === 403)
     return { ok: false as const, status: response.status, code: "ATTACHMENT_REAUTH_REQUIRED" as const };
+  // 「!response.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!response.ok) return { ok: false as const, status: response.status, code: "ATTACHMENT_METADATA_FAILED" as const };
   const attachment = normalizeAttachment(await response.json() as RawAttachment, pageId);
   return attachment
@@ -66,6 +75,9 @@ export async function fetchAttachmentMetadata(
     : { ok: false as const, status: 502, code: "ATTACHMENT_METADATA_INVALID" as const };
 }
 
+// searchPageAttachmentsByFilenameの中で行うこと。
+// ・条件を満たす要素だけを残す。
+// ・各要素を変換して新しい配列を作る。
 export async function searchPageAttachmentsByFilename(
   cloudId: string,
   pageId: string,
@@ -75,8 +87,10 @@ export async function searchPageAttachmentsByFilename(
 ) {
   const url = `https://api.atlassian.com/ex/confluence/${encodeURIComponent(cloudId)}/wiki/api/v2/pages/${encodeURIComponent(pageId)}/attachments?filename=${encodeURIComponent(filename)}&limit=100`;
   const response = await fetcher(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+  // 「response.status === 401 || response.status === 403」の場合は、ここで結果を返して後続の処理に進まない。
   if (response.status === 401 || response.status === 403)
     return { ok: false as const, status: response.status, code: "ATTACHMENT_REAUTH_REQUIRED" as const };
+  // 「!response.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!response.ok) return { ok: false as const, status: response.status, code: "ATTACHMENT_LIST_FAILED" as const };
   const body = await response.json() as AttachmentPage;
   return {
@@ -88,6 +102,7 @@ export async function searchPageAttachmentsByFilename(
   };
 }
 
+// AttachmentListResultは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type AttachmentListResult =
   | {
       ok: true;
@@ -102,8 +117,11 @@ export type AttachmentListResult =
       code: "ATTACHMENT_REAUTH_REQUIRED" | "ATTACHMENT_LIST_FAILED" | "ATTACHMENT_PAGINATION_UNSAFE";
     };
 
+// nextFromLinkHeaderはvalueを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function nextFromLinkHeader(value: string | null) {
+  // 「!value」の場合は、ここで結果を返して後続の処理に進まない。
   if (!value) return null;
+  // value.split(",")の要素を1つずつ取り出して処理する。
   for (const part of value.split(",")) {
     const match = part.match(/<([^>]+)>\s*;\s*rel=(?:"next"|next)/i);
     if (match) return match[1];
@@ -112,6 +130,7 @@ function nextFromLinkHeader(value: string | null) {
 }
 
 function safeNextUrl(next: string, current: string, gatewayBase: string, requiredPath: string) {
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     let resolved: URL;
     if (next.startsWith("/wiki/")) resolved = new URL(`${gatewayBase}${next}`);
@@ -126,6 +145,7 @@ function safeNextUrl(next: string, current: string, gatewayBase: string, require
   }
 }
 
+// fetchAllPageAttachmentsはcloudId・pageId・tokenを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function fetchAllPageAttachments(
   cloudId: string,
   pageId: string,

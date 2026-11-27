@@ -1,5 +1,8 @@
+// キーボード操作を表す表示に使う共通部品を用意するファイルです。
+
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   return (
     <kbd
@@ -15,6 +18,7 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function KbdGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <kbd

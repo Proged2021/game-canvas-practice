@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# ビルド処理を時間制限付きで実行し、失敗を呼び出し元へ返すファイルです。
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

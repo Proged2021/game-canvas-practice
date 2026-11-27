@@ -1,3 +1,5 @@
+// 横に置く案内や操作の領域に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -32,6 +34,7 @@ const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
+// SidebarContextPropsで扱う項目を定義する。主な項目はstate・open・setOpen・openMobile。
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
   open: boolean
@@ -46,6 +49,7 @@ const SidebarContext = React.createContext<SidebarContextProps | null>(null)
 
 function useSidebar() {
   const context = React.useContext(SidebarContext)
+  // 「!context」の場合は、処理を続けずにエラーを出す。
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider.")
   }
@@ -53,6 +57,10 @@ function useSidebar() {
   return context
 }
 
+// SidebarProviderの中で行うこと。
+// ・依存する値が変わるまで同じ関数を使えるようにする。
+// ・表示の反映後に動く処理を登録する。
+// ・依存する値が変わるまで計算結果を使い回す。
 function SidebarProvider({
   defaultOpen = true,
   open: openProp,
@@ -67,12 +75,14 @@ function SidebarProvider({
   onOpenChange?: (open: boolean) => void
 }) {
   const isMobile = useIsMobile()
+  // openMobileが現在の状態、setOpenMobileがその更新をReactへ知らせる関数。
   const [openMobile, setOpenMobile] = React.useState(false)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
+  // 依存する値が変わるまで同じ関数を使えるようにする。得られた値をsetOpenに入れる。
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
@@ -113,6 +123,7 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed"
 
+  // 依存する値が変わるまで計算結果を使い回す。得られた値をcontextValueに入れる。
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
@@ -151,6 +162,7 @@ function SidebarProvider({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -165,6 +177,7 @@ function Sidebar({
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
+  // 「collapsible === "none"」の場合は、ここで結果を返して後続の処理に進まない。
   if (collapsible === "none") {
     return (
       <div
@@ -180,6 +193,7 @@ function Sidebar({
     )
   }
 
+  // 「isMobile」の場合は、ここで結果を返して後続の処理に進まない。
   if (isMobile) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
@@ -253,6 +267,7 @@ function Sidebar({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarTrigger({
   className,
   onClick,
@@ -279,6 +294,7 @@ function SidebarTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar } = useSidebar()
 
@@ -304,6 +320,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   return (
     <main
@@ -318,6 +335,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarInput({
   className,
   ...props
@@ -332,6 +350,7 @@ function SidebarInput({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -343,6 +362,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -354,6 +374,7 @@ function SidebarFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarSeparator({
   className,
   ...props
@@ -368,6 +389,7 @@ function SidebarSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -382,6 +404,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -393,6 +416,7 @@ function SidebarGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarGroupLabel({
   className,
   asChild = false,
@@ -414,6 +438,7 @@ function SidebarGroupLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarGroupAction({
   className,
   asChild = false,
@@ -437,6 +462,7 @@ function SidebarGroupAction({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarGroupContent({
   className,
   ...props
@@ -451,6 +477,7 @@ function SidebarGroupContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -462,6 +489,7 @@ function SidebarMenu({ className, ...props }: React.ComponentProps<"ul">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuItem({ className, ...props }: React.ComponentProps<"li">) {
   return (
     <li
@@ -495,6 +523,7 @@ const sidebarMenuButtonVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuButton({
   asChild = false,
   isActive = false,
@@ -522,6 +551,7 @@ function SidebarMenuButton({
     />
   )
 
+  // 「!tooltip」の場合は、ここで結果を返して後続の処理に進まない。
   if (!tooltip) {
     return button
   }
@@ -545,6 +575,7 @@ function SidebarMenuButton({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuAction({
   className,
   asChild = false,
@@ -577,6 +608,7 @@ function SidebarMenuAction({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuBadge({
   className,
   ...props
@@ -599,6 +631,7 @@ function SidebarMenuBadge({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuSkeleton({
   className,
   showIcon = false,
@@ -634,6 +667,7 @@ function SidebarMenuSkeleton({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   return (
     <ul
@@ -649,6 +683,7 @@ function SidebarMenuSub({ className, ...props }: React.ComponentProps<"ul">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuSubItem({
   className,
   ...props
@@ -663,6 +698,7 @@ function SidebarMenuSubItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function SidebarMenuSubButton({
   asChild = false,
   size = "md",

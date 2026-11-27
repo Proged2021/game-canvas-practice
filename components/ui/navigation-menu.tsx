@@ -1,3 +1,5 @@
+// ページ移動用のメニューに使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { ChevronDownIcon } from "lucide-react"
@@ -5,6 +7,7 @@ import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenu({
   className,
   children,
@@ -29,6 +32,7 @@ function NavigationMenu({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuList({
   className,
   ...props
@@ -45,6 +49,7 @@ function NavigationMenuList({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuItem({
   className,
   ...props
@@ -62,6 +67,7 @@ const navigationMenuTriggerStyle = cva(
   "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-[color,box-shadow] outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-accent/50 data-[state=open]:text-accent-foreground data-[state=open]:hover:bg-accent data-[state=open]:focus:bg-accent"
 )
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuTrigger({
   className,
   children,
@@ -82,6 +88,7 @@ function NavigationMenuTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuContent({
   className,
   ...props
@@ -99,6 +106,7 @@ function NavigationMenuContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuViewport({
   className,
   ...props
@@ -121,6 +129,7 @@ function NavigationMenuViewport({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuLink({
   className,
   ...props
@@ -137,6 +146,7 @@ function NavigationMenuLink({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function NavigationMenuIndicator({
   className,
   ...props

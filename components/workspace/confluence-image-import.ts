@@ -1,8 +1,11 @@
+// Confluence画像の取得対象・進捗・結果を管理する操作を作るファイルです。
+
 import { rewriteLocalMarkdownImageSources } from "@/lib/local-image-links";
 import type { SceneConfluenceSource, ManualImageSlot, ConfluenceImageImportProgress } from './types';
 import { confluenceHtmlToMarkdown } from '@/lib/confluence-html-to-markdown';
 import type { WorkspaceState } from './use-workspace-state';
 
+// ConfluenceImageImportContextは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 export type ConfluenceImageImportContext = Pick<
   WorkspaceState,
   | "imageImportInFlight"
@@ -30,6 +33,7 @@ export type ConfluenceImageImportContext = Pick<
   scheduleLocalStorySave: (sceneId: string, markdown: string) => void;
 };
 
+// createConfluenceImageImportはcontextを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export function createConfluenceImageImport(context: ConfluenceImageImportContext) {
   const {
     imageImportInFlight,

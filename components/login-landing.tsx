@@ -1,6 +1,8 @@
+// 未ログイン時のトップページに、メールとChatGPTのログイン入口を表示する。
 import { LogIn, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+// 表示する画面の構造を組み立てる。
 export function LoginLanding({ signInPath }: { signInPath: string }) {
   return (
     <main className="login-shell">
@@ -22,7 +24,12 @@ export function LoginLanding({ signInPath }: { signInPath: string }) {
         <p>
           ワークスペース、場面、Markdown、Confluence情報は、認証後に招待されたユーザーだけが表示できます。
         </p>
+        {/* このリンクから、メールの入力フォームへ移動する。 */}
         <Button asChild className="primary-action login-action">
+          <a href="/login">メールでログイン</a>
+        </Button>
+        <p className="email-login-caption">@proton.meなどのメールアドレスで登録できます。</p>
+        <Button asChild variant="outline" className="login-action">
           <a href={signInPath} target="_top">
             <LogIn size={17} />
             ChatGPTでログイン

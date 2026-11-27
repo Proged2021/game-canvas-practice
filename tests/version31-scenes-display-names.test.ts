@@ -1,3 +1,5 @@
+// 表示名の文字・長さの検証と、本人情報の更新を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -7,6 +9,7 @@ import { chooseSceneAfterDeletion, stableSceneOrder } from "../lib/scene-order.t
 import { SCENE_RECOVERY_DAYS, sceneRecoveryExpiry } from "../lib/scene-recovery-policy.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("表示名は日本語・絵文字・NFC・trimと1/30文字境界を受理する", () => {
@@ -119,6 +122,7 @@ test("削除場面は一覧・更新・Confluence同期・画像配信から直�
     read("app/api/workspaces/[slug]/confluence/scenes/[sceneId]/route.ts"),
     read("app/api/workspaces/[slug]/scenes/[sceneId]/confluence/assets/[assetKey]/route.ts"),
   ]);
+  // filesの要素を1つずつ取り出して処理する。
   for (const source of files) assert.match(source, /deleted_at IS NULL/);
 });
 

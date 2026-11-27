@@ -1,3 +1,5 @@
+// ワークスペース名・編集モード・プロフィール・共有などの入口を表示するファイルです。
+
 "use client";
 
 import { WorkspaceExtensions } from "@/components/workspace-extensions";
@@ -9,6 +11,7 @@ import type { WorkspaceViewModel } from './view-model';
 import { WorkspaceProfileDialog } from './workspace-profile-dialog';
 import { WorkspaceInvitationsDialog } from './workspace-invitations-dialog';
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceHeader({ workspace }: { workspace: WorkspaceViewModel }) {
   const {
     slug,

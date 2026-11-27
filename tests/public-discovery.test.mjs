@@ -1,3 +1,5 @@
+// 公開トップページと非公開経路の検索向け案内を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import test from "node:test";
 import { robotsResponse, sitemapResponse } from "../lib/public-discovery.ts";

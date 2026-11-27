@@ -1,8 +1,11 @@
+// 手元のストーリー本文をリセットする前に確認を表示するファイルです。
+
 "use client";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { WorkspaceViewModel } from './view-model';
 
+// 表示する画面の構造を組み立てる。
 export function LocalStoryResetDialog({ workspace }: { workspace: WorkspaceViewModel }) {
   const { localStorySaveState, localStoryResetOpen, setLocalStoryResetOpen, resetLocalStoryEdit } = workspace;
   return (

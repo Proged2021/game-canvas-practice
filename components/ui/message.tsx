@@ -1,7 +1,10 @@
+// メッセージの表示に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -12,6 +15,7 @@ function MessageGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function Message({
   className,
   align = "start",
@@ -30,6 +34,7 @@ function Message({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -43,6 +48,7 @@ function MessageAvatar({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -56,6 +62,7 @@ function MessageContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -69,6 +76,7 @@ function MessageHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MessageFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

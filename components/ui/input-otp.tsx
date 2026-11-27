@@ -1,3 +1,5 @@
+// 確認コードなどを桁ごとに入力する欄に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,6 +8,7 @@ import { MinusIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function InputOTP({
   className,
   containerClassName,
@@ -26,6 +29,7 @@ function InputOTP({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -36,6 +40,7 @@ function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputOTPSlot({
   index,
   className,
@@ -66,6 +71,7 @@ function InputOTPSlot({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="input-otp-separator" role="separator" {...props}>

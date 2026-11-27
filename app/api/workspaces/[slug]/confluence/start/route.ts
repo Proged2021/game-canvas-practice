@@ -1,3 +1,5 @@
+// Confluenceへの認証を開始し、戻ってきた要求を照合する情報を保存するファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { oauthConfig, publicConfluenceStatus } from "@/lib/confluence";
@@ -8,13 +10,21 @@ function secureState() {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
+// GETの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・SQLの指定位置へ値を渡す。
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   const publicStatus = publicConfluenceStatus(false);
+  // 「!publicStatus.configured」の場合は、ここで結果を返して後続の処理に進まない。
   if (!publicStatus.configured)
     return Response.json({ error: "Confluence連携は未設定です", ...publicStatus }, { status: 503 });
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const { clientId, redirectUri } = oauthConfig();
     const state = secureState();

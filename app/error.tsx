@@ -1,8 +1,11 @@
+// 画面の処理で失敗したときに、エラー案内と再試行の入口を表示するファイルです。
+
 "use client";
 
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+// 表示する画面の構造を組み立てる。
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return <main className="login-shell">
     <section className="login-card" aria-labelledby="page-error-title">

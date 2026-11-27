@@ -1,3 +1,5 @@
+// 入力欄と付属ボタンなどのまとまりに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -8,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 
+// 表示する画面の構造を組み立てる。
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -57,6 +60,7 @@ const inputGroupAddonVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function InputGroupAddon({
   className,
   align = "inline-start",
@@ -97,6 +101,7 @@ const inputGroupButtonVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function InputGroupButton({
   className,
   type = "button",
@@ -116,6 +121,7 @@ function InputGroupButton({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
@@ -128,6 +134,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputGroupInput({
   className,
   ...props
@@ -144,6 +151,7 @@ function InputGroupInput({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function InputGroupTextarea({
   className,
   ...props

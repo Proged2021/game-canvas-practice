@@ -1,8 +1,11 @@
+// 場面のドラッグ・キーボード並べ替えと保存を確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
 test("編集モードの場面一覧をマウス・タッチで上下へスライドできる", async () => {

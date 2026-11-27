@@ -1,3 +1,5 @@
+// 複数のメニューを並べるバーに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -6,6 +8,7 @@ import { Menubar as MenubarPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Menubar({
   className,
   ...props
@@ -22,24 +25,28 @@ function Menubar({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarMenu({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Menu>) {
   return <MenubarPrimitive.Menu data-slot="menubar-menu" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarGroup({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Group>) {
   return <MenubarPrimitive.Group data-slot="menubar-group" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarPortal({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Portal>) {
   return <MenubarPrimitive.Portal data-slot="menubar-portal" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarRadioGroup({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.RadioGroup>) {
@@ -48,6 +55,7 @@ function MenubarRadioGroup({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarTrigger({
   className,
   ...props
@@ -64,6 +72,7 @@ function MenubarTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarContent({
   className,
   align = "start",
@@ -88,6 +97,7 @@ function MenubarContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarItem({
   className,
   inset,
@@ -111,6 +121,7 @@ function MenubarItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarCheckboxItem({
   className,
   children,
@@ -137,6 +148,7 @@ function MenubarCheckboxItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarRadioItem({
   className,
   children,
@@ -161,6 +173,7 @@ function MenubarRadioItem({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarLabel({
   className,
   inset,
@@ -181,6 +194,7 @@ function MenubarLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarSeparator({
   className,
   ...props
@@ -194,6 +208,7 @@ function MenubarSeparator({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarShortcut({
   className,
   ...props
@@ -210,12 +225,14 @@ function MenubarShortcut({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarSub({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Sub>) {
   return <MenubarPrimitive.Sub data-slot="menubar-sub" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarSubTrigger({
   className,
   inset,
@@ -240,6 +257,7 @@ function MenubarSubTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function MenubarSubContent({
   className,
   ...props

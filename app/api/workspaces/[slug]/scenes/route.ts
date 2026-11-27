@@ -1,17 +1,26 @@
+// 場面の作成・本文保存・並べ替え・復元可能な削除を受け付けるファイルです。
+
 import { authorizeWorkspace } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { validateSceneCreation } from "@/lib/creation-validation";
 import { validateSameOriginJson } from "@/lib/request-security";
 import { sceneRecoveryExpiry } from "@/lib/scene-recovery-policy";
 
+// POSTの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・SQLの指定位置へ値を渡す。
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   let body: { title?: string; confluencePageUrl?: string };
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     body = await request.json();
   } catch {
@@ -21,10 +30,12 @@ export async function POST(
     );
   }
   const validation = validateSceneCreation(body);
+  // 「"error" in validation」の場合は、ここで結果を返して後続の処理に進まない。
   if ("error" in validation)
     return Response.json({ error: validation.error }, { status: 400 });
   const { title, confluencePageUrl } = validation.value;
   const id = crypto.randomUUID();
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     const position = await db()
       .prepare(
@@ -67,12 +78,18 @@ export async function POST(
   }
 }
 
+// PATCHの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・条件に合う要素があるか調べる。
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   let body: {
     id?: string;
@@ -81,6 +98,7 @@ export async function PATCH(
     baseRevision?: number;
     order?: string[];
   };
+  // エラーが起きる可能性のある処理をまとめ、失敗時はcatchへ進む。
   try {
     body = await request.json();
   } catch {
@@ -108,11 +126,13 @@ export async function PATCH(
     ).bind(position, id, auth.membership.workspace_id)));
     return Response.json({ positions }, { headers: { "cache-control": "no-store" } });
   }
+  // 「!body.id || !Number.isInteger(body.baseRevision)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!body.id || !Number.isInteger(body.baseRevision))
     return Response.json(
       { error: "保存情報が不足しています" },
       { status: 400 },
     );
+  // 「(body.markdown?.length ?? 0) > 500_000」の場合は、ここで結果を返して後続の処理に進まない。
   if ((body.markdown?.length ?? 0) > 500_000)
     return Response.json({ error: "本文が大きすぎます" }, { status: 413 });
   try {
@@ -162,16 +182,23 @@ export async function PATCH(
   }
 }
 
+// DELETEの中で行うこと。
+// ・ワークスペースへの参加と必要な権限を確認する。
+// ・呼び出し元へ返すJSON応答を作る。
+// ・SQLの指定位置へ値を渡す。
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
+  // ワークスペースへの参加と必要な権限を確認する。得られた値をauthに入れる。
   const auth = await authorizeWorkspace(slug, ["owner", "editor"]);
+  // 「!auth.ok」の場合は、ここで結果を返して後続の処理に進まない。
   if (!auth.ok) return auth.response;
   if (!validateSameOriginJson(request, "delete-scene") || request.headers.get("x-plotline-edit-mode") !== "true")
     return Response.json({ error: "編集モードでのみ場面を削除できます" }, { status: 403 });
   const body = (await request.json().catch(() => ({}))) as { id?: string };
+  // 「!body.id」の場合は、ここで結果を返して後続の処理に進まない。
   if (!body.id)
     return Response.json({ error: "削除する場面が指定されていません" }, { status: 400 });
   const database = db();
@@ -179,7 +206,9 @@ export async function DELETE(
     .prepare("SELECT id,title,position,deleted_at,delete_expires_at FROM scenes WHERE id=?1 AND workspace_id=?2")
     .bind(body.id, auth.membership.workspace_id)
     .first<{ id: string; title: string; position: number; deleted_at: string | null; delete_expires_at: string | null }>();
+  // 「!scene」の場合は、ここで結果を返して後続の処理に進まない。
   if (!scene) return Response.json({ error: "場面が見つかりません" }, { status: 404 });
+  // 「scene.deleted_at」の場合は、ここで結果を返して後続の処理に進まない。
   if (scene.deleted_at)
     return Response.json({ ok: true, alreadyDeleted: true, deletedScene: scene }, { headers: { "cache-control": "no-store" } });
   const deletedAt = new Date().toISOString();

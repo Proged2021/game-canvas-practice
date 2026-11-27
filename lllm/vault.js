@@ -1,3 +1,5 @@
+// 生成画像の表示・受信・一時的な保持と、表示を閉じる処理を支えるファイルです。
+
 window.PrivateImages=(()=>{
  const $=id=>document.getElementById(id);
  let api,info=null,key=null,session=null,working=false,epoch=0,revoked=false;

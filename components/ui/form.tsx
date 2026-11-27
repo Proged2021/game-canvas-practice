@@ -1,3 +1,5 @@
+// 入力フォームと入力検証の表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -18,6 +20,7 @@ import { Label } from "@/components/ui/label"
 
 const Form = FormProvider
 
+// FormFieldContextValueで扱う項目を定義する。主な項目はname。
 type FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -29,6 +32,7 @@ const FormFieldContext = React.createContext<FormFieldContextValue>(
   {} as FormFieldContextValue
 )
 
+// 表示する画面の構造を組み立てる。
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -49,6 +53,7 @@ const useFormField = () => {
   const formState = useFormState({ name: fieldContext.name })
   const fieldState = getFieldState(fieldContext.name, formState)
 
+  // 「!fieldContext」の場合は、処理を続けずにエラーを出す。
   if (!fieldContext) {
     throw new Error("useFormField should be used within <FormField>")
   }
@@ -65,6 +70,7 @@ const useFormField = () => {
   }
 }
 
+// FormItemContextValueで扱う項目を定義する。主な項目はid。
 type FormItemContextValue = {
   id: string
 }
@@ -73,6 +79,7 @@ const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue
 )
 
+// 表示する画面の構造を組み立てる。
 function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   const id = React.useId()
 
@@ -87,6 +94,7 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FormLabel({
   className,
   ...props
@@ -104,6 +112,7 @@ function FormLabel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
@@ -122,6 +131,7 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot.Root>) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
   const { formDescriptionId } = useFormField()
 
@@ -135,10 +145,12 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message ?? "") : props.children
 
+  // 「!body」の場合は、ここで結果を返して後続の処理に進まない。
   if (!body) {
     return null
   }

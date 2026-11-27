@@ -1,3 +1,5 @@
+// 保守中のHTML・API・HEAD応答と入口での振り分けを確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -75,6 +77,7 @@ test("entry gate blocks pages, APIs, images, LLLM, and static assets before any 
 
 test("the entry resumes normal routing only when the maintenance flag is not 1", async () => {
   globalThis.__maintenanceTest = { handlerCalls: 0, imageCalls: 0 };
+  // [undefined, "0", "false", ""]の要素を1つずつ取り出して処理する。
   for (const value of [undefined, "0", "false", ""]) {
     const response = await worker.fetch(new Request("https://game-canvas.app/"), { SITE_MAINTENANCE: value }, {});
     assert.equal(await response.text(), "app-handler");

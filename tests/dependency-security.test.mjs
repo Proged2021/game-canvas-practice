@@ -1,3 +1,5 @@
+// HTMLの除去処理と数式表示の入力条件を確認するテストを定義するファイルです。
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sanitizeHtml from 'sanitize-html';

@@ -1,3 +1,5 @@
+// 対象の近くに開く小さな表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -5,18 +7,21 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// 表示する画面の構造を組み立てる。
 function Popover({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverTrigger({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverContent({
   className,
   align = "center",
@@ -39,12 +44,14 @@ function PopoverContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverAnchor({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Anchor>) {
   return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -55,6 +62,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <div
@@ -65,6 +73,7 @@ function PopoverTitle({ className, ...props }: React.ComponentProps<"h2">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function PopoverDescription({
   className,
   ...props

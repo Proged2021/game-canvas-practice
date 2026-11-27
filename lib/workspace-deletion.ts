@@ -1,11 +1,17 @@
+// 所有者の確認を行い、ワークスペースと関連データを削除するファイルです。
+
 import { db } from "@/lib/db";
 
+// OwnedWorkspaceForDeletionで扱う項目を定義する。主な項目はid・slug・name。
 export type OwnedWorkspaceForDeletion = {
   id: string;
   slug: string;
   name: string;
 };
 
+// getOwnedWorkspaceForDeletionの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function getOwnedWorkspaceForDeletion(
   slug: string,
   accountKey: string,
@@ -21,6 +27,9 @@ export async function getOwnedWorkspaceForDeletion(
     .first<OwnedWorkspaceForDeletion>();
 }
 
+// workspaceExistsの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function workspaceExists(slug: string) {
   return Boolean(
     await db()
@@ -42,6 +51,7 @@ export async function deleteWorkspaceGraph(
   const byWorkspace = (sql: string) =>
     database.prepare(sql).bind(workspace.id);
 
+  // 複数のデータベース操作をまとめて実行する。得られた値をresultsに入れる。
   const results = await database.batch([
     byWorkspace("DELETE FROM lllm_browser_job_sessions WHERE job_id IN (SELECT id FROM lllm_bridge_jobs WHERE workspace_id=?1)"),
     byWorkspace("DELETE FROM lllm_bridge_chunks WHERE job_id IN (SELECT id FROM lllm_bridge_jobs WHERE workspace_id=?1)"),

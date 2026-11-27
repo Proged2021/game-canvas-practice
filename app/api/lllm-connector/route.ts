@@ -1,3 +1,5 @@
+// PCのコネクターから、AI中継ジョブの受領・断片取得・結果登録を受け付けるファイルです。
+
 import { db } from "@/lib/db";
 import { connectorAuthenticated, cleanupRelay } from "@/lib/lllm-relay";
 import { MAX_PARTS, validJobId, validPart, validCiphertext, relayJson, boundedRelayBody } from "@/lib/lllm-policy";
@@ -12,7 +14,12 @@ const authorizedJob = `j.workspace_id IN (${LLLM_WORKSPACES_SQL})
     WHERE s.job_id=j.id AND a.kind='session' AND a.workspace_id=j.workspace_id AND a.account_key=j.account_key AND a.expires_at>?2)`;
 const activeJob = `FROM lllm_bridge_jobs j WHERE j.id=?1 AND j.state='claimed' AND j.expires_at>?2 AND ${authorizedJob}`;
 
+// POSTの中で行うこと。
+// ・準備したデータベース操作を実行する。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
 export async function POST(request: Request) {
+  // 「!await connectorAuthenticated(request)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!await connectorAuthenticated(request)) return relayJson({ error: "Unauthorized" }, 401);
   let b; try { b = await boundedRelayBody(request); } catch { return relayJson({ error: "Invalid request" }, 400); }
   if (b.action === "poll" || b.action === "boot") {
@@ -43,8 +50,10 @@ export async function POST(request: Request) {
     }
     return relayJson({ jobs, active });
   }
+  // 「!validJobId(b.id)」の場合は、ここで結果を返して後続の処理に進まない。
   if (!validJobId(b.id)) return relayJson({ error: "Invalid job" }, 400);
   const job = await db().prepare(`SELECT j.request_parts ${activeJob}`).bind(b.id, Date.now()).first<{ request_parts: number }>();
+  // 「!job」の場合は、ここで結果を返して後続の処理に進まない。
   if (!job) return relayJson({ error: "Expired or revoked" }, 404);
   if (b.action === "read" && validPart(b.part) && b.part < job.request_parts) {
     const chunk = await db().prepare(`SELECT c.ciphertext FROM lllm_bridge_chunks c

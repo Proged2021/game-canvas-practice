@@ -1,3 +1,5 @@
+// 提供する拡張機能の種類と、連携する機能の一覧を定義するファイルです。
+
 /** Public, ready-made catalog. Workspace registrations are never published here. */
 export const WORKSPACE_EXTENSION_CATALOG = [] as const;
 

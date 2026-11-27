@@ -1,3 +1,5 @@
+// 日付を選ぶカレンダーに使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -15,6 +17,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 
+// 表示する画面の構造を組み立てる。
 function Calendar({
   className,
   classNames,
@@ -179,6 +182,9 @@ function Calendar({
   )
 }
 
+// CalendarDayButtonの中で行うこと。
+// ・表示の反映後に動く処理を登録する。
+// ・表示する画面の構造を組み立てる。
 function CalendarDayButton({
   className,
   day,
@@ -187,7 +193,9 @@ function CalendarDayButton({
 }: React.ComponentProps<typeof DayButton>) {
   const defaultClassNames = getDefaultClassNames()
 
+  // 再描画せずに覚えておく値や参照を用意する。得られた値をrefに入れる。
   const ref = React.useRef<HTMLButtonElement>(null)
+  // 表示の反映後に動く処理を登録する。
   React.useEffect(() => {
     if (modifiers.focused) ref.current?.focus()
   }, [modifiers.focused])

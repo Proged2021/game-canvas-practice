@@ -1,9 +1,12 @@
+// 拡張機能1件の説明と、利用状態に応じた操作ボタンを表示するファイルです。
+
 import { AlertCircle, ExternalLink, Loader2, Plus, Puzzle, Settings2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { appLocation, displayName } from "./display";
 import type { Extension } from "./types";
 import type { ExtensionManager } from "./use-workspace-extensions";
 
+// 表示する画面の構造を組み立てる。
 export function ExtensionCard({ extension, manager }: { extension: Extension; manager: ExtensionManager }) {
   const { manage, loading, saving, error, launching, ask, launchHref, openLllm, setSettings } = manager;
   const custom = extension.kind === "custom";

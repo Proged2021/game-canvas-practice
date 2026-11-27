@@ -1,3 +1,5 @@
+// Confluence由来の本文の手元編集と保存・リセットを確認するテストを定義するファイルです。
+
 import { readWorkspaceSource } from "./helpers/workspace-source.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -5,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import { sanitizeLocalConfluenceHtml } from "../lib/confluence-local-edit.ts";
 
 const root = new URL("../", import.meta.url);
+// readが呼ばれるとreadFileへ処理を渡す。
 const read = (path: string) => readFile(new URL(path, root), "utf8");
 
 test("場面ごとのローカル編集を同期本文と分離するadditive migration", async () => {

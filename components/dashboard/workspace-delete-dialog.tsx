@@ -1,3 +1,5 @@
+// 削除対象の名前を確認してから削除できる画面を表示するファイルです。
+
 import { useRef } from "react";
 import { AlertCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,8 +8,10 @@ import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescript
   AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import type { WorkspaceDeletionController } from "./use-workspace-deletion";
 
+// 表示する画面の構造を組み立てる。
 export function WorkspaceDeleteDialog({ controller }: { controller: WorkspaceDeletionController }) {
   const { deleteTarget, deleteConfirmation, setDeleteConfirmation, deleteError, deleting, onOpenChange, deleteWorkspace } = controller;
+  // 再描画せずに覚えておく値や参照を用意する。得られた値をcancelDeleteRefに入れる。
   const cancelDeleteRef = useRef<HTMLButtonElement>(null);
 
   return <AlertDialog open={deleteTarget !== null} onOpenChange={onOpenChange}>

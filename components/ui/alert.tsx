@@ -1,3 +1,5 @@
+// 処理結果や注意点のメッセージに使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -19,6 +21,7 @@ const alertVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Alert({
   className,
   variant,
@@ -34,6 +37,7 @@ function Alert({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -47,6 +51,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AlertDescription({
   className,
   ...props

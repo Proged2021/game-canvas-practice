@@ -1,3 +1,4 @@
+// ログイン利用者を、ワークスペースの権限判定に使うアカウントキーへ変換する。
 import { env } from "cloudflare:workers";
 import type { ChatGPTUser } from "@/lib/chatgpt-identity";
 import { db } from "@/lib/db";
@@ -5,16 +6,23 @@ import { db } from "@/lib/db";
 const LEGACY_OWNER_EMAIL = "naoki.takehara111@gmail.com";
 const LEGACY_OWNER_SLUG = "workspace-06908b60-3df";
 
+// AccountPrincipalで扱う項目を定義する。主な項目はaccountKey。
 export type AccountPrincipal = { accountKey: string };
 
+// 文字列の前後にある空白を取り除く。
 function normalizeEmail(value: string | null | undefined) {
   return value?.trim().toLowerCase() ?? "";
 }
 
+// 文字列の前後にある空白を取り除く。
 export async function deriveAccountKey(user: ChatGPTUser): Promise<string> {
   const secret = env.TOKEN_ENCRYPTION_KEY;
+  // 「!secret」の場合は、処理を続けずにエラーを出す。
   if (!secret) throw new Error("Account identity secret is unavailable");
-  const identity = user.userId?.trim()
+  // ログイン方法ごとに区別できる文字列を組み立ててから、アカウントキーに変換する。
+  const identity = user.provider === "email" && user.userId
+    ? `email-password-user-id:${user.userId}`
+    : user.userId?.trim()
     ? `chatgpt-user-id:${user.userId.trim()}`
     : `chatgpt-email:${normalizeEmail(user.email)}`;
   const key = await crypto.subtle.importKey(
@@ -35,7 +43,14 @@ export async function deriveAccountKey(user: ChatGPTUser): Promise<string> {
     .replaceAll("=", "");
 }
 
+// migrateLegacyOwnerの中で行うこと。
+// ・SQLの指定位置へ値を渡す。
+// ・実行するSQLを準備する。
+// ・複数のデータベース操作をまとめて実行する。
 async function migrateLegacyOwner(user: ChatGPTUser, accountKey: string) {
+  // 旧データの所有者を引き継ぐ処理の対象は、従来のChatGPTログインだけ。
+  if (user.provider === "email") return;
+  // 「normalizeEmail(user.email) !== LEGACY_OWNER_EMAIL」の場合は、ここで結果を返して後続の処理に進まない。
   if (normalizeEmail(user.email) !== LEGACY_OWNER_EMAIL) return;
   const database = db();
   const completed = await database
@@ -44,6 +59,7 @@ async function migrateLegacyOwner(user: ChatGPTUser, accountKey: string) {
     )
     .bind(LEGACY_OWNER_SLUG)
     .first<{ migrated_account_key: string }>();
+  // 「completed」の場合は、ここで結果を返して後続の処理に進まない。
   if (completed) return;
 
   const opaque = `account:${accountKey}`;
@@ -95,6 +111,7 @@ async function migrateLegacyOwner(user: ChatGPTUser, accountKey: string) {
   ]);
 }
 
+// principalForUserはuserを受け取り、returnに書いた結果を呼び出し元へ渡す。
 export async function principalForUser(
   user: ChatGPTUser,
 ): Promise<AccountPrincipal> {

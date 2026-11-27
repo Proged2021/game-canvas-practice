@@ -1,3 +1,5 @@
+// 内容を横送りする表示に使う共通部品を用意するファイルです。
+
 "use client"
 
 import * as React from "react"
@@ -9,11 +11,16 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
+// CarouselApiは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type CarouselApi = UseEmblaCarouselType[1]
+// UseCarouselParametersは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
+// CarouselOptionsは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type CarouselOptions = UseCarouselParameters[0]
+// CarouselPluginは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type CarouselPlugin = UseCarouselParameters[1]
 
+// CarouselPropsで扱う項目を定義する。主な項目はopts・plugins・orientation・setApi。opts・pluginsは省略できる。
 type CarouselProps = {
   opts?: CarouselOptions
   plugins?: CarouselPlugin
@@ -21,6 +28,7 @@ type CarouselProps = {
   setApi?: (api: CarouselApi) => void
 }
 
+// CarouselContextPropsは、引数などに使う値の形を表す。右辺でどの型を組み合わせているか確認する。
 type CarouselContextProps = {
   carouselRef: ReturnType<typeof useEmblaCarousel>[0]
   api: ReturnType<typeof useEmblaCarousel>[1]
@@ -35,6 +43,7 @@ const CarouselContext = React.createContext<CarouselContextProps | null>(null)
 function useCarousel() {
   const context = React.useContext(CarouselContext)
 
+  // 「!context」の場合は、処理を続けずにエラーを出す。
   if (!context) {
     throw new Error("useCarousel must be used within a <Carousel />")
   }
@@ -42,6 +51,10 @@ function useCarousel() {
   return context
 }
 
+// Carouselの中で行うこと。
+// ・依存する値が変わるまで同じ関数を使えるようにする。
+// ・表示の反映後に動く処理を登録する。
+// ・表示する画面の構造を組み立てる。
 function Carousel({
   orientation = "horizontal",
   opts,
@@ -58,9 +71,12 @@ function Carousel({
     },
     plugins
   )
+  // canScrollPrevが現在の状態、setCanScrollPrevがその更新をReactへ知らせる関数。
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
+  // canScrollNextが現在の状態、setCanScrollNextがその更新をReactへ知らせる関数。
   const [canScrollNext, setCanScrollNext] = React.useState(false)
 
+  // 依存する値が変わるまで同じ関数を使えるようにする。得られた値をonSelectに入れる。
   const onSelect = React.useCallback((api: CarouselApi) => {
     if (!api) return
     setCanScrollPrev(api.canScrollPrev())
@@ -88,6 +104,7 @@ function Carousel({
     [scrollPrev, scrollNext]
   )
 
+  // 表示の反映後に動く処理を登録する。
   React.useEffect(() => {
     if (!api || !setApi) return
     setApi(api)
@@ -132,6 +149,7 @@ function Carousel({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   const { carouselRef, orientation } = useCarousel()
 
@@ -153,6 +171,7 @@ function CarouselContent({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   const { orientation } = useCarousel()
 
@@ -171,6 +190,7 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CarouselPrevious({
   className,
   variant = "outline",
@@ -201,6 +221,7 @@ function CarouselPrevious({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function CarouselNext({
   className,
   variant = "outline",

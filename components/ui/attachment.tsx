@@ -1,3 +1,5 @@
+// 添付ファイルの表示に使う共通部品を用意するファイルです。
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { Slot } from "radix-ui"
@@ -23,6 +25,7 @@ const attachmentVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function Attachment({
   className,
   state = "done",
@@ -61,6 +64,7 @@ const attachmentMediaVariants = cva(
   }
 )
 
+// 表示する画面の構造を組み立てる。
 function AttachmentMedia({
   className,
   variant = "icon",
@@ -76,6 +80,7 @@ function AttachmentMedia({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentContent({
   className,
   ...props
@@ -92,6 +97,7 @@ function AttachmentContent({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentTitle({
   className,
   ...props
@@ -108,6 +114,7 @@ function AttachmentTitle({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentDescription({
   className,
   ...props
@@ -125,6 +132,7 @@ function AttachmentDescription({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentActions({
   className,
   ...props
@@ -141,6 +149,7 @@ function AttachmentActions({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentAction({
   className,
   variant,
@@ -158,6 +167,7 @@ function AttachmentAction({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentTrigger({
   className,
   asChild = false,
@@ -178,6 +188,7 @@ function AttachmentTrigger({
   )
 }
 
+// 表示する画面の構造を組み立てる。
 function AttachmentGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

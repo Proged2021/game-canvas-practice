@@ -1,3 +1,5 @@
+// 必要な場合だけ補足する添付情報の取得を確認するテストを定義するファイルです。
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { aggregateResolverDiagnostics } from "../lib/confluence-diagnostics.ts";
@@ -6,8 +8,10 @@ import { fetchConfluenceImageSnapshots } from "../lib/confluence-snapshot.ts";
 const PNG = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const pageId = "19791960";
 
+// Observationで扱う項目を定義する。主な項目はpath・queryNames・auth。
 type Observation = { path: string; queryNames: string[]; auth: boolean };
 
+// itemはindex・overridesを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function item(index: number, overrides: Record<string, unknown> = {}) {
   return {
     id: `att:${index}`,
@@ -21,6 +25,7 @@ function item(index: number, overrides: Record<string, unknown> = {}) {
   };
 }
 
+// snapshotFetcherはoptions・observationsを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function snapshotFetcher(options: {
   count?: number;
   incomplete?: boolean;
@@ -67,6 +72,7 @@ function snapshotFetcher(options: {
   }) as typeof fetch;
 }
 
+// referencesはcountを受け取り、returnに書いた結果を呼び出し元へ渡す。
 function references(count = 1) {
   return [Array.from({ length: count }, (_, index) => ({
     filename: `image-${index}.png`,
@@ -103,6 +109,7 @@ test("list item fields不足時だけmetadata 200で安全に補足する", asyn
     representations: references(), fetcher: snapshotFetcher({ incomplete: true }, observations),
   });
   assert.equal(result.assets.length, 1);
+  // 条件に合う最初の要素を探す。得られた値をmetadataに入れる。
   const metadata = observations.find((entry) => /\/api\/v2\/attachments\/att/.test(entry.path));
   assert.ok(metadata);
   assert.deepEqual(metadata?.queryNames, []);
@@ -131,6 +138,7 @@ test("attachment id・fileId・mediaIdを混同せずcanonical idをdownloadへ�
     fetcher: snapshotFetcher({}, observations),
   });
   assert.equal(result.assets.length, 1);
+  // 条件に合う最初の要素を探す。得られた値をv1に入れる。
   const v1 = observations.find((entry) => entry.path.includes("/child/attachment/"));
   assert.match(v1?.path ?? "", /\/att%3A0\/download$/);
   assert.doesNotMatch(v1?.path ?? "", /file-0|media-0/);
@@ -142,6 +150,7 @@ test("attachment idは文字列を維持しURL encodeは一度だけ行う", asy
     cloudId: "cloud", cloudUrl: "https://tenant.atlassian.net", pageId, token: "token",
     representations: references(), fetcher: snapshotFetcher({}, observations),
   });
+  // 条件に合う最初の要素を探す。得られた値をv1に入れる。
   const v1 = observations.find((entry) => entry.path.includes("/child/attachment/"));
   assert.match(v1?.path ?? "", /\/att%3A0\/download$/);
   assert.doesNotMatch(v1?.path ?? "", /%253A/);

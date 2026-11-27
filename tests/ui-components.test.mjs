@@ -1,3 +1,5 @@
+// 共通UIの出力と、進捗・図表・サイドバーなどの表示を確認するテストを定義するファイルです。
+
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -21,6 +23,7 @@ after(async () => {
   await vite.close();
 });
 
+// 各要素を変換して新しい配列を作る。
 async function readCssTree(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const contents = await Promise.all(
@@ -234,6 +237,7 @@ test("preserves dashboard, workspace, back, reopen, and direct-reload navigation
     }),
   );
 
+  // [firstDashboard, reopenedDashboard]の要素を1つずつ取り出して処理する。
   for (const dashboard of [firstDashboard, reopenedDashboard]) {
     assert.match(dashboard, /href="\/w\/workspace-06908b60-3df"/);
   }
