@@ -28,7 +28,6 @@ export function LoginLanding({ signInPath }: { signInPath: string }) {
         <Button asChild className="primary-action login-action">
           <a href="/login">メールでログイン</a>
         </Button>
-        <p className="email-login-caption">@proton.meなどのメールアドレスで登録できます。</p>
         <Button asChild variant="outline" className="login-action">
           <a href={signInPath} target="_top">
             <LogIn size={17} />
